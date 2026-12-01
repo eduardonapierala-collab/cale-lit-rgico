@@ -95,6 +95,7 @@
   /* ---------------------------------------------------------------------- */
   /* 1b. Sonidos de la rueda (Web Audio API, sin archivos ni red)           */
   /* ---------------------------------------------------------------------- */
+  const GANANCIA_SONIDO = 1.4; // Sube o baja todos los tonos de la rueda.
   let ctxAudio = null;
   let sonidoActivo = leerPreferencia('calendarioLiturgico.sonido', '1') !== '0';
   let ultimoTickHover = 0;
@@ -122,10 +123,11 @@
       const t0 = ac.currentTime + (retardo || 0);
       const osc = ac.createOscillator();
       const gan = ac.createGain();
+      const nivel = Math.min(0.16, volumen * GANANCIA_SONIDO);
       osc.type = tipo || 'sine';
       osc.frequency.setValueAtTime(frecuencia, t0);
       gan.gain.setValueAtTime(0.0001, t0);
-      gan.gain.exponentialRampToValueAtTime(volumen, t0 + 0.015);
+      gan.gain.exponentialRampToValueAtTime(nivel, t0 + 0.015);
       gan.gain.exponentialRampToValueAtTime(0.0001, t0 + duracion);
       osc.connect(gan);
       gan.connect(ac.destination);
