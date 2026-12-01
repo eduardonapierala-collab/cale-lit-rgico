@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Estilos propios de la muestra (sin Tailwind CDN). */
+html {
+  font-size: 17.5px;
+  scroll-behavior: smooth;
+}
+body {
+  font-family: 'Roboto', sans-serif;
+  background-color: #FAF8F5;
+  color: #0F172A;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deslizador de año */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #1E3A8A;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  background-color: #F59E0B;
+  border: 2px solid #FFFFFF;
+  height: 19px;
+  width: 19px;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+  transition: transform 0.15s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+input[type="range"]::-moz-range-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #1E3A8A;
+}
+input[type="range"]::-moz-range-thumb {
+  background-color: #F59E0B;
+  border: 2px solid #FFFFFF;
+  height: 17px;
+  width: 17px;
+  border-radius: 50%;
+}
+
+.svg-container svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: 'Roboto', sans-serif;
+}
+.sector-arc {
+  cursor: pointer;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.sector-arc:hover {
+  filter: brightness(1.08);
+}
+.milestone-node {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.moon-badge-glow {
+  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55));
+}
+
+/* Barra de desplazamiento del inspector JSON */
+.json-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.json-scroll::-webkit-scrollbar-track {
+  background: #090E1A;
+  border-radius: 8px;
+}
+.json-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 8px;
+}
+
+/* Mejoras de accesibilidad y del marcador de "hoy". */
+:focus-visible {
+  outline: 2px solid #F59E0B;
+  outline-offset: 2px;
+}
+
+/* Chrome dibuja un recuadro alrededor del bounding box de los elementos SVG
+   enfocados con el ratón. Se suprime siempre; el foco de teclado se indica con
+   un halo únicamente cuando se navega con Tab (clase .teclado). */
+.sector-arc:focus,
+.sector-arc:focus-visible,
+.milestone-node:focus,
+.milestone-node:focus-visible,
+.metonic-bar:focus,
+.metonic-bar:focus-visible {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.teclado .sector-arc:focus-visible,
+.teclado .milestone-node:focus-visible,
+.teclado .metonic-bar:focus-visible {
+  filter: drop-shadow(0 0 4px #F59E0B);
+}
+
+/* Evita recuadros de selección de texto al pulsar sobre etiquetas de la rueda. */
+#wheel-chart-container svg,
+#metonic-chart-container svg {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#wheel-chart-container text,
+#metonic-chart-container text {
+  pointer-events: none;
+}
+
+.today-line,
+.today-dot,
+.today-text {
+  pointer-events: none;
+}
+
+@media print {
+  .no-print,
+  header button,
+  #toast-notification,
+  #btn-copy-json,
+  #btn-download-json,
+  #btn-download-csv {
+    display: none !important;
+  }
+  header {
+    position: static !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  section,
+  div {
+    break-inside: avoid;
+  }
+}
