@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario Litúrgico Católico y Cómputo Lunisolar</title>
+  <!-- Todo local: sin peticiones a internet -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="antialiased selection:bg-amber-500/20 selection:text-amber-900">
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-deep-900 text-white px-5 py-3.5 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+    <span class="w-2.5 h-2.5 rounded-full bg-liturgical-gold"></span>
+    <span id="toast-message">Acción completada</span>
+  </div>
+
+  <!-- HEADER & CONTROL BAR -->
+  <header class="bg-deep-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <!-- Brand / Title -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <!-- LOGOTIPO LOCAL (200x325): sin cajetín, escalado conservando proporción. -->
+          <img id="logo-cabecera" src="logo.svg" alt="Logotipo del Calendario Litúrgico" class="h-14 object-contain shrink-0" />
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-deep-700 to-slate-800 border border-slate-600 flex items-center justify-center shrink-0 shadow-inner">
+            <!-- Detailed Moon Phase Header Icon -->
+            <svg class="w-7 h-7 text-liturgical-gold moon-badge-glow" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8" />
+              <circle cx="12" cy="13" r="2.1" fill="#FDE68A" />
+              <circle cx="19" cy="18" r="2.8" fill="#FDE68A" />
+              <circle cx="14" cy="21" r="1.4" fill="#FDE68A" />
+              <path d="M16 1v2M16 29v2M1 16h2M29 16h2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-semibold">Infografía Astronómica &amp; Litúrgica</span>
+              <span class="hidden sm:inline-block text-slate-600">•</span>
+              <span class="hidden sm:inline-block text-xs text-slate-300">Cómputo Lunisolar D3.js</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Calendario Litúrgico Católico y Pascua Judía (Pésaj)</h1>
+          </div>
+        </div>
+
+        <!-- Year Selector Control -->
+        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="flex items-center justify-between sm:justify-start gap-2">
+            <button id="btn-prev-year" aria-label="Año anterior" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-deep-700 active:scale-95 text-white text-lg font-bold flex items-center justify-center transition">
+              −
+            </button>
+            <div class="px-2 text-center">
+              <label for="input-year" class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">Año Civil</label>
+              <input id="input-year" type="number" min="1900" max="2100" value="2026" class="w-24 bg-slate-900/90 border border-slate-600 rounded-lg text-center text-xl font-black font-mono text-amber-400 py-0.5 focus:outline-none focus:border-amber-400" />
+            </div>
+            <button id="btn-next-year" aria-label="Año siguiente" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-deep-700 active:scale-95 text-white text-lg font-bold flex items-center justify-center transition">
+              +
+            </button>
+          </div>
+
+          <div class="flex-1 min-w-[155px] sm:min-w-[180px] px-1">
+            <input id="year-slider" type="range" min="1900" max="2100" value="2026" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-0.5">
+              <span>1900</span>
+              <span>2000</span>
+              <span>2100</span>
+            </div>
+          </div>
+
+          <!-- Notable Years Quick Pills -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-year="2024" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2024</button>
+            <button data-year="2025" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2025</button>
+            <button data-year="2026" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-deep-700 text-amber-300 border border-amber-400/40 font-semibold transition">2026</button>
+            <button data-year="2027" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2027</button>
+            <button data-year="2030" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2030</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI SUMMARY CARDS WITH MOON PHASE ICONS -->
+    <section aria-label="Indicadores astronómicos y litúrgicos clave" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Domingo de Pascua -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Domingo de Pascua</span>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-900 border border-amber-300">Día 0 · Blanco/Oro</span>
+        </div>
+        <div class="mt-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+            <!-- Sun / Resurrection Gold Cross Icon -->
+            <svg class="w-6 h-6 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5" fill="#FDE68A" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <div id="kpi-easter-date" class="text-2xl font-bold text-deep-900">5 de abril</div>
+            <p id="kpi-easter-meta" class="text-xs text-slate-600 mt-0.5">15 días después del 21 de marzo</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Luna Llena Pascual & Pésaj -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Luna Llena / Pésaj</span>
+          <span class="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-full bg-blue-50 text-deep-700 border border-blue-200">14 de Nisán</span>
+        </div>
+        <div class="mt-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
+            <!-- Full Moon SVG Icon -->
+            <svg class="w-6 h-6 moon-badge-glow" viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="10.5" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8" />
+              <circle cx="10.5" cy="11" r="1.8" fill="#FDE68A" />
+              <circle cx="17" cy="15.5" r="2.4" fill="#FDE68A" />
+              <circle cx="12.5" cy="18.5" r="1.3" fill="#FDE68A" />
+            </svg>
+          </div>
+          <div>
+            <div id="kpi-paschal-moon" class="text-2xl font-bold text-deep-700">2 de abril</div>
+            <p id="kpi-pesach-note" class="text-xs text-slate-600 mt-0.5">Pésaj aprox.: anochecer del 1–2 abr</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Ciclo Metónico y Epacta -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Ciclo de Metón (19a)</span>
+          <span id="kpi-embolismic-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">Año Común (12m)</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <div class="flex items-baseline gap-3">
+            <div>
+              <span class="text-xs text-slate-500 block">Nº Áureo</span>
+              <span id="kpi-golden-number" class="text-2xl font-mono font-bold text-deep-900">13</span>
+            </div>
+            <div class="h-8 w-px bg-slate-200"></div>
+            <div>
+              <span class="text-xs text-slate-500 block">Epacta Greg.</span>
+              <span id="kpi-epact" class="text-2xl font-mono font-bold text-liturgical-purple">11</span>
+            </div>
+          </div>
+          <!-- Dynamic Moon Cycle Icon (12 vs 13 moons) -->
+          <div id="kpi-metonic-moon-icon" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0" title="Fase lunar de referencia"></div>
+        </div>
+      </div>
+
+      <!-- KPI 4: Inicio del Año Litúrgico (Adviento) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1.er Dom. Adviento</span>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-900 border border-purple-200">Morado</span>
+        </div>
+        <div class="mt-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center shrink-0">
+            <!-- Waning / First Quarter Liturgical Cycle Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="10" fill="#1E293B" stroke="#7E22CE" stroke-width="1.8" />
+              <path d="M14 4a10 10 0 0 1 0 20 7.5 10 0 0 0 0-20z" fill="#E9D5FF" />
+            </svg>
+          </div>
+          <div>
+            <div id="kpi-advent-date" class="text-2xl font-bold text-deep-900">29 de noviembre</div>
+            <p id="kpi-ordinary-weeks" class="text-xs text-slate-600 mt-0.5">34 semanas de Tiempo Ordinario</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYNODIC LUNAR PROGRESSION STRIP (VISUAL MOON PHASES FOR PASCHAL COMPUTUS) -->
+    <section aria-label="Progresión sinódica lunar hacia la Pascua" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-deep-700 font-bold">Mecánica del Mes Sinódico (~29.53 días)</span>
+          <h2 class="text-lg sm:text-xl font-bold text-deep-900">De la Luna Nueva al Domingo de Pascua en <span class="tab-year-span font-mono text-deep-700">2026</span></h2>
+          <span id="today-pill" class="mt-2 inline-block text-xs font-mono font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-full px-2.5 py-1">Hoy: —</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-xl">
+          La regla de Nicea busca la <strong>primera Luna Llena</strong> en o tras el equinoccio del <strong>21 de marzo</strong> (14 de Nisán) y fija la Pascua en el <strong>domingo inmediatamente posterior</strong>.
+        </p>
+      </div>
+
+      <div id="synodic-phases-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
+        <!-- Populated dynamically with detailed SVG Moon Phase icons -->
+      </div>
+    </section>
+
+    <!-- PRIMARY VISUALIZATION: CONCENTRIC LITURGICAL WHEEL + DETAIL INSPECTOR -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Left / Center: D3 Concentric Wheel Card (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-deep-900">Rueda Litúrgica Concéntrica (Solar y Lunar)</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Haz clic o pasa el cursor sobre cualquier tiempo litúrgico o icono lunar en la órbita interna.</p>
+          </div>
+          <!-- Legend Pills -->
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-purple-50 text-purple-950 border border-purple-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-liturgical-purple"></span>Adviento / Cuaresma
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-950 border border-amber-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-liturgical-gold"></span>Navidad / Pascua
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-green-50 text-green-950 border border-green-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-liturgical-green"></span>T. Ordinario
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-50 text-red-950 border border-red-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-liturgical-red"></span>Triduo / Pentecostés
+            </span>
+          </div>
+        </div>
+
+        <div class="flex justify-end -mt-2 mb-1">
+          <button id="btn-sonido" type="button" aria-pressed="true" title="Activar o desactivar los sonidos de la rueda" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold transition">
+            <span id="icono-sonido" aria-hidden="true">🔊</span><span id="texto-sonido">Sonido</span>
+          </button>
+        </div>
+
+        <!-- SVG Container -->
+        <div id="wheel-chart-container" class="svg-container my-3 max-w-[590px] mx-auto"></div>
+
+        <!-- Footer Legend on Wheel -->
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-3.5 h-2 rounded bg-sky-500"></span>
+              <span>Ventana Pascua (22 Mar – 25 Abr)</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#334155" stroke="#CBD5E1" stroke-width="2"/></svg>
+              <span>Luna Nueva</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/></svg>
+              <span>Luna Llena Pascual (14 Nisán)</span>
+            </span>
+          </div>
+          <span class="font-mono text-xs text-slate-500">Anillo ext: Solar · Medio: Tiempos · Órbita: Lunas</span>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Detail Panel & Movable Feasts Timeline (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Dynamic Selection Inspector Card -->
+        <div id="detail-panel" aria-live="polite" class="bg-deep-900 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-800 transition-all">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="detail-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              Solemnidad Central · Blanco / Dorado
+            </span>
+            <span id="detail-offset" class="font-mono text-xs text-slate-300">Pascua +0 días</span>
+          </div>
+
+          <div class="flex items-start gap-3.5">
+            <div id="detail-moon-slot" class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+              <!-- Dynamic Moon Phase SVG -->
+            </div>
+            <div>
+              <h3 id="detail-title" class="text-xl font-bold text-white leading-snug">Domingo de Pascua de la Resurrección</h3>
+              <p id="detail-dates" class="text-sm font-mono text-amber-400 mt-1">Domingo, 5 de abril de 2026</p>
+            </div>
+          </div>
+
+          <p id="detail-description" class="text-sm text-slate-200 leading-relaxed mt-4">
+            Eje fundamental de todo el calendario cristiano. Se celebra el primer domingo posterior a la primera luna llena eclesiástica que ocurre en o después del 21 de marzo (equinoccio vernal convencional).
+          </p>
+
+          <div class="mt-4 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-800/80 rounded-xl p-3.5">
+              <span class="text-slate-400 block mb-1 font-medium">Base Astronómica</span>
+              <span id="detail-astro" class="font-medium text-slate-100 leading-snug block">1.er domingo tras Luna Llena Pascual</span>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-3.5">
+              <span class="text-slate-400 block mb-1 font-medium">Vínculo con Pésaj</span>
+              <span id="detail-pesach" class="font-medium text-slate-100 leading-snug block">Domingo siguiente al 14 de Nisán</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Movable & Fixed Feasts Interactive Table -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-deep-900">Hitos del Año Litúrgico <span id="table-year-label" class="font-mono text-deep-700">2026</span></h3>
+            <span class="text-xs text-slate-500">Clic para inspeccionar</span>
+          </div>
+          <div id="milestones-list" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto pr-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECONDARY VISUALIZATION: 19-YEAR METONIC CYCLE & LUNISOLAR DRIFT -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-deep-700 font-bold">Sincronización Astronómica</span>
+          <h2 class="text-lg sm:text-xl font-bold text-deep-900">Oscilación de la Pascua en el Ciclo Metónico (19 Años)</h2>
+          <p class="text-sm text-slate-600 max-w-3xl mt-1">
+            12 meses lunares sinódicos suman <strong>354.37 días</strong>, dejando un desfase de <strong>~10.87 días</strong> respecto al año trópico solar (<strong>365.24 días</strong>). Cada 19 años (235 lunaciones ≈ 6,939.69 días) las fases lunares regresan casi a las mismas fechas solares mediante 7 años embolísmicos de 13 meses.
+          </p>
+        </div>
+
+        <!-- Lunisolar Drift Visual Pill -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 shrink-0 flex items-center gap-4 text-xs">
+          <div>
+            <span class="text-slate-500 block">Año Lunar (12m)</span>
+            <span class="font-mono text-sm font-bold text-deep-700">354.37 d</span>
+          </div>
+          <div class="text-amber-600 font-mono text-sm font-bold">+10.87 d</div>
+          <div>
+            <span class="text-slate-500 block">Año Solar Trópico</span>
+            <span class="font-mono text-sm font-bold text-deep-900">365.24 d</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- D3 Metonic Bar/Scatter Chart -->
+      <div id="metonic-chart-container" class="svg-container mt-4"></div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-sm bg-amber-500"></span>Año seleccionado
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-sm bg-purple-600"></span>Año embolísmico (13 meses lunares · icono luna llena)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-sm bg-deep-700"></span>Año lunar común (12 meses)
+          </span>
+        </div>
+        <span>Haz clic en cualquier barra o luna del gráfico para saltar a ese año.</span>
+      </div>
+    </section>
+
+    <!-- DIDACTIC SECTION & LIVE JSON INSPECTOR -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Tabs Header -->
+      <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 pt-3 flex flex-wrap gap-2">
+        <button data-tab="tab-pesach" class="didactic-tab active px-4 py-2.5 text-sm font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-deep-900 -mb-px transition">
+          1. Relación con Pésaj (14 de Nisán)
+        </button>
+        <button data-tab="tab-algorithm" class="didactic-tab px-4 py-2.5 text-sm font-medium rounded-t-xl text-slate-600 hover:text-deep-900 transition">
+          2. Algoritmo Meeus/Jones/Butcher (<span class="tab-year-span font-mono">2026</span>)
+        </button>
+        <button data-tab="tab-json" class="didactic-tab px-4 py-2.5 text-sm font-medium rounded-t-xl text-slate-600 hover:text-deep-900 transition flex items-center gap-1.5">
+          <span>3. Datos Estructurados JSON</span>
+          <span class="px-1.5 py-0.5 text-[11px] font-mono bg-deep-900 text-amber-400 rounded">LIVE</span>
+        </button>
+      </div>
+
+      <!-- Tab Contents -->
+      <div class="p-5 sm:p-6">
+        
+        <!-- TAB 1: Pésaj & Concilio de Nicea -->
+        <div id="tab-pesach" class="tab-panel grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-lg bg-blue-100 text-deep-700 font-bold flex items-center justify-center text-sm">A</div>
+            <h3 class="text-base font-bold text-deep-900">Raíz común en el 14 de Nisán</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Los Evangelios sitúan la Última Cena, Crucifixión y Resurrección de Jesús durante <strong>Pésaj</strong> (la Pascua judía), celebrada en la primera luna llena tras el equinoccio de primavera (noche del 14 al 15 del mes lunar de <em>Nisán</em>).
+            </p>
+          </div>
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-900 font-bold flex items-center justify-center text-sm">B</div>
+            <h3 class="text-base font-bold text-deep-900">Concilio de Nicea (325 d. C.)</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Para unificar la fecha en toda la cristiandad y distinguirla del cómputo rabínico local, Nicea estableció dos principios: (1) celebrarla siempre en <strong>domingo</strong> (día de la Resurrección) y (2) calcular de forma autónoma la luna llena posterior al equinoccio vernal.
+            </p>
+          </div>
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-900 font-bold flex items-center justify-center text-sm">C</div>
+            <h3 class="text-base font-bold text-deep-900">¿Por qué a veces difieren en semanas?</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              El calendario hebreo moderno (de Hillel II) usa sus propias reglas de postergación (<em>Dehiyyot</em>) y un ciclo de 19 años que deriva lentamente respecto al año solar, mientras la Iglesia usa el equinoccio fijo del <strong>21 de marzo</strong> y la epacta gregoriana. Por ello, Pésaj puede caer días antes o hasta un mes después de la Pascua católica.
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB 2: Step by Step Calculation -->
+        <div id="tab-algorithm" class="tab-panel hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-deep-900">Desglose del Algoritmo de Meeus / Jones / Butcher para <span class="tab-year-span font-mono text-deep-700">2026</span></h3>
+            <span class="text-xs font-mono text-slate-500">Parámetros intermedios a, b, c, d, e, f, g, h, i, k, l, m</span>
+          </div>
+          <div id="algorithm-steps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+          <div id="algorithm-vars-strip" class="bg-slate-900 text-slate-200 rounded-xl p-4 font-mono text-xs flex flex-wrap gap-x-5 gap-y-2">
+            <!-- Populated dynamically with all 12 intermediate variables -->
+          </div>
+        </div>
+
+        <!-- TAB 3: JSON Inspector -->
+        <div id="tab-json" class="tab-panel hidden space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-deep-900">Objeto JSON Generado Dinámicamente</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Estructura lista para alimentar visualizaciones D3.js, Three.js o motores como Godot.</p>
+            </div>
+            <button id="btn-copy-json" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-deep-700 hover:bg-deep-900 text-white text-xs font-semibold transition shadow-sm self-start sm:self-auto">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copiar JSON</span>
+            </button>
+            <button id="btn-download-json" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-deep-700 hover:bg-deep-900 text-white text-xs font-semibold transition shadow-sm self-start sm:self-auto">
+              <span>Descargar JSON</span>
+            </button>
+            <button id="btn-download-csv" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-deep-900 text-xs font-semibold transition shadow-sm self-start sm:self-auto">
+              <span>Descargar CSV</span>
+            </button>
+          </div>
+          <pre id="json-output" class="json-scroll bg-deep-950 text-emerald-300 font-mono text-xs p-4 rounded-xl overflow-x-auto max-h-[360px] border border-slate-800 leading-relaxed"></pre>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 border-t border-slate-200/80 mt-6">
+    <p>Infografía interactiva del Cómputo Eclesiástico Gregoriano · Desarrollada con D3.js (SVG) y JSON.</p>
+    <p class="font-mono">Rango válido: 1900 – 2100 · Equinoccio convencional: 21 Mar</p>
+  </footer>
+
+  <!-- APPLICATION LOGIC & D3 VISUALIZATIONS -->
+  <!-- Dependencias y lógica, todas dentro de la carpeta de la app -->
+  <script src="js/d3.v7.min.js"></script>
+  <script src="js/gsap.min.js"></script>
+  <script src="js/calendario.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

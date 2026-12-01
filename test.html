@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pruebas del motor litúrgico</title>
+  <style>
+    body { font-family: 'Segoe UI', Roboto, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #0F172A; }
+    h1 { font-size: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #E2E8F0; }
+    th { background: #F1F5F9; }
+    .ok { color: #15803D; font-weight: 700; }
+    .fail { color: #DC2626; font-weight: 700; }
+    #resumen { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: 0.6rem; font-weight: 700; }
+    .todo-bien { background: #DCFCE7; color: #166534; }
+    .con-fallos { background: #FEE2E2; color: #991B1B; }
+    code { font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas del motor de cómputo</h1>
+  <p>Abra este archivo con doble clic. Comprueba las fechas conocidas y el cálculo del día del año (corregido para el horario de verano).</p>
+  <div id="resumen">Ejecutando…</div>
+  <table>
+    <thead><tr><th>Prueba</th><th>Resultado</th><th>Detalle</th></tr></thead>
+    <tbody id="resultados"></tbody>
+  </table>
+
+  <script src="js/calendario.js"></script>
+  <script>
+    (function () {
+      const pruebas = [];
+      function comprobar(nombre, obtenido, esperado) {
+        const pasado = String(obtenido) === String(esperado);
+        pruebas.push({ nombre, pasado, detalle: `${obtenido} (esperado: ${esperado})` });
+      }
+
+      // Fechas de Pascua de referencia (algoritmo de Meeus/Jones/Butcher).
+      const pascuas = {
+        2020: '2020-04-12', 2021: '2021-04-04', 2022: '2022-04-17',
+        2023: '2023-04-09', 2024: '2024-03-31', 2025: '2025-04-20',
+        2026: '2026-04-05', 2027: '2027-03-28', 2030: '2030-04-21'
+      };
+      Object.keys(pascuas).forEach(anio => {
+        const datos = Calendario.generar(Number(anio));
+        comprobar(`Pascua ${anio}`, datos.computo_lunisolar.domingo_pascua, pascuas[anio]);
+      });
+
+      const advientos = { 2024: '2024-12-01', 2025: '2025-11-30', 2026: '2026-11-29', 2027: '2027-11-28' };
+      Object.keys(advientos).forEach(anio => {
+        comprobar(`Adviento ${anio}`, Calendario.aISO(Calendario.primerDomingoAdviento(Number(anio))), advientos[anio]);
+      });
+
+      // 29 de marzo de 2026: cambio de horario en Europa; el día del año debe seguir siendo 88.
+      comprobar('Día del año 2026-03-29 (horario de verano)',
+        Calendario.diaDelAnio(new Date(2026, 2, 29)), 88);
+      comprobar('Día del año 2026-03-30', Calendario.diaDelAnio(new Date(2026, 2, 30)), 89);
+      comprobar('Día del año 2026-12-31', Calendario.diaDelAnio(new Date(2026, 11, 31)), 365);
+
+      comprobar('2024 bisiesto', Calendario.esBisiesto(2024), true);
+      comprobar('2100 no bisiesto', Calendario.esBisiesto(2100), false);
+      comprobar('2000 bisiesto', Calendario.esBisiesto(2000), true);
+
+      comprobar('Luna llena pascual 2026',
+        Calendario.generar(2026).computo_lunisolar.luna_llena_pascual_14_nisan, '2026-04-02');
+
+      [1900, 2100].forEach(anio => {
+        const datos = Calendario.generar(anio);
+        comprobar(`Estructura ${anio} (12 hitos / 8 tiempos)`,
+          `${datos.hitos.length}/${datos.tiempos_liturgicos.length}`, '12/8');
+      });
+
+      const tbody = document.getElementById('resultados');
+      pruebas.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${p.nombre}</td><td class="${p.pasado ? 'ok' : 'fail'}">${p.pasado ? 'OK' : 'FALLO'}</td><td><code>${p.detalle}</code></td>`;
+        tbody.appendChild(tr);
+      });
+      const fallos = pruebas.filter(p => !p.pasado).length;
+      const resumen = document.getElementById('resumen');
+      resumen.textContent = fallos === 0
+        ? `${pruebas.length} pruebas superadas`
+        : `${fallos} de ${pruebas.length} pruebas fallaron`;
+      resumen.className = fallos === 0 ? 'todo-bien' : 'con-fallos';
+    })();
+  </script>
+</body>
+</html>
