@@ -35,6 +35,49 @@
     return COLORES_RUEDA[d.id] || d.color;
   }
 
+  // Símbolos (SVG locales) que acompañan la información del panel de detalle.
+  // Se elige la imagen según el tiempo litúrgico o el hito seleccionado.
+  // Las copias de `img/blancos/` ya están en blanco para verse directamente
+  // sobre el fondo azul del panel, sin filtros CSS.
+  const CARPETA_IMAGENES = 'img/blancos/';
+  const IMAGENES_RUEDA = {
+    'navidad-inicio': 'navidad.svg',
+    'navidad-fin': 'navidad-ii.svg',
+    'ordinario-1': 'tiempo-ordinario.svg',
+    'ordinario-2': 'tiempo-ordinario-ii.svg',
+    'cuaresma': 'cuaresma.svg',
+    'semana-santa': 'semana-santa.svg',
+    'tiempo-pascual': 'pascua.svg',
+    'adviento': 'adviento.svg',
+    'epifania': 'navidad.svg',
+    'ceniza': 'cuaresma.svg',
+    'luna-nueva-pascual': 'cuaresma.svg',
+    'ramos': 'semana-santa.svg',
+    'luna-pascual': 'pascua.svg',
+    'pascua': 'pascua.svg',
+    'ascension': 'pascua.svg',
+    'pentecostes': 'pentecostes.svg',
+    'trinidad': 'tiempo-ordinario.svg',
+    'corpus': 'tiempo-ordinario.svg',
+    'adviento-hito': 'adviento.svg',
+    'navidad-hito': 'navidad.svg'
+  };
+
+  function actualizarImagenDetalle(id, nombre) {
+    const slot = document.getElementById('detail-image-slot');
+    const img = document.getElementById('detail-image');
+    if (!slot || !img) return;
+    const archivo = IMAGENES_RUEDA[id];
+    if (!archivo) {
+      slot.style.display = 'none';
+      img.removeAttribute('src');
+      return;
+    }
+    slot.style.display = 'flex';
+    img.src = `${CARPETA_IMAGENES}${archivo}`;
+    img.alt = `Símbolo de ${nombre}`;
+  }
+
   /* Animaciones con GSAP (local). Se desactivan con "menos movimiento". */
   const forzarAnimacion = new URLSearchParams(location.search).has('animar');
   const sinMovimiento = !forzarAnimacion && window.matchMedia
@@ -782,6 +825,7 @@
 
   function updateDetailPanelFromSeason(season) {
     aplicarBadge(season.color, `Tiempo Litúrgico · ${season.colorNombre}`);
+    actualizarImagenDetalle(season.id, season.nombre);
     document.getElementById('detail-moon-slot').innerHTML = getMoonPhaseSVG(season.moonPhase || 'waxing', 28);
     document.getElementById('detail-offset').textContent = `Duración: ${season.dias} días`;
     document.getElementById('detail-title').textContent = season.nombre;
@@ -793,6 +837,7 @@
 
   function updateDetailPanelFromMilestone(milestone) {
     aplicarBadge(milestone.color, `Hito Litúrgico · ${milestone.colorNombre}`);
+    actualizarImagenDetalle(milestone.id, milestone.nombre);
     document.getElementById('detail-moon-slot').innerHTML = getMoonPhaseSVG(milestone.moonPhase || 'full', 28);
     document.getElementById('detail-offset').textContent = milestone.desplazamiento;
     document.getElementById('detail-title').textContent = milestone.nombre;
