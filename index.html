@@ -8,6 +8,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/mensual.css" />
 </head>
 <body class="antialiased selection:bg-amber-500/20 selection:text-amber-900">
 
@@ -29,9 +30,9 @@
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-semibold">Infografía Astronómica &amp; Litúrgica</span>
               <span class="hidden sm:inline-block text-slate-600">•</span>
-              <!--<span class="hidden sm:inline-block text-xs text-slate-300">Cómputo Lunisolar D3.js</span>-->
+              <span class="hidden sm:inline-block text-xs text-slate-300">Cómputo Lunisolar</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Calendario Litúrgico <!--Católico y Pascua Judía (Pésaj)--></h1>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Calendario Litúrgico Católico</h1>
           </div>
         </div>
 
@@ -66,6 +67,9 @@
             <button data-year="2026" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-deep-700 text-amber-300 border border-amber-400/40 font-semibold transition">2026</button>
             <button data-year="2027" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2027</button>
             <button data-year="2030" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2030</button>
+            <button id="btn-anio-actual" type="button" title="Volver al año actual" class="btn-anio-actual">
+              <span aria-hidden="true">↺</span><span>Año actual</span>
+            </button>
           </div>
         </div>
       </div>
@@ -418,6 +422,42 @@
           <pre id="json-output" class="json-scroll bg-deep-950 text-emerald-300 font-mono text-xs p-4 rounded-xl overflow-x-auto max-h-[360px] border border-slate-800 leading-relaxed"></pre>
         </div>
 
+      </div>
+    </section>
+
+    <!-- CALENDARIO MENSUAL -->
+    <section id="calendario-mensual" aria-label="Calendario mensual litúrgico" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-deep-900">Calendario mensual</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Vista diaria de los tiempos litúrgicos y los hitos de
+            <span id="mensual-anio" class="font-mono font-semibold text-deep-700">2026</span>.
+            Haz clic en un día para ver su detalle.
+          </p>
+        </div>
+        <div class="mensual-controles">
+          <button id="btn-mes-anterior" type="button" aria-label="Mes anterior" title="Mes anterior" class="mensual-nav">←</button>
+          <div class="mensual-mes-actual">
+            <div id="mensual-mes" class="mensual-mes-nombre">Diciembre</div>
+            <div id="mensual-anio-control" class="mensual-mes-anio">2026</div>
+          </div>
+          <button id="btn-mes-siguiente" type="button" aria-label="Mes siguiente" title="Mes siguiente" class="mensual-nav">→</button>
+          <button id="btn-mes-hoy" type="button" class="mensual-hoy" title="Ir al mes actual">Hoy</button>
+        </div>
+      </div>
+
+      <div id="mensual-leyenda" class="mensual-leyenda" aria-label="Colores litúrgicos del año"></div>
+
+      <div class="mensual-tabla">
+        <div class="mensual-semana" aria-hidden="true">
+          <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+        </div>
+        <div id="mensual-grid" class="mensual-grid" aria-label="Días del mes"></div>
+      </div>
+
+      <div id="mensual-detalle" class="mensual-detalle" aria-live="polite">
+        <p class="mensual-detalle-vacio">Selecciona un día del calendario para ver su tiempo litúrgico y sus hitos.</p>
       </div>
     </section>
 
