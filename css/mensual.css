@@ -1,0 +1,388 @@
+/* ==========================================================================
+   Calendario mensual
+   Estilos propios para no depender de clases Tailwind que no estén compiladas.
+   ========================================================================== */
+
+.btn-anio-actual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.375rem 0.65rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-anio-actual:hover {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(245, 158, 11, 0.7);
+}
+
+.btn-anio-actual:active {
+  transform: scale(0.97);
+}
+
+.btn-anio-actual:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+.btn-anio-actual.es-anio-actual {
+  opacity: 0.78;
+}
+
+.mensual-controles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mensual-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.65rem;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.mensual-nav:hover {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.mensual-nav:active {
+  transform: scale(0.96);
+}
+
+.mensual-nav:focus-visible,
+.mensual-hoy:focus-visible,
+.mensual-dia:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.mensual-mes-actual {
+  min-width: 7.5rem;
+  text-align: center;
+}
+
+.mensual-mes-nombre {
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.mensual-mes-anio {
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+}
+
+.mensual-hoy {
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.mensual-hoy:hover {
+  background: #1e293b;
+}
+
+.mensual-hoy:active {
+  transform: scale(0.97);
+}
+
+.mensual-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin-top: 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+}
+
+.mensual-leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.mensual-leyenda-punto {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 0.25rem;
+}
+
+.mensual-tabla {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+.mensual-semana,
+.mensual-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.mensual-semana {
+  margin-bottom: 0.4rem;
+}
+
+.mensual-semana span {
+  color: #64748b;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.mensual-dia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.1rem;
+  min-height: 4.4rem;
+  padding: 0.4rem 0.45rem 0.35rem 0.6rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.mensual-dia:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 0.35rem 0.9rem rgba(15, 23, 42, 0.08);
+  transform: translateY(-1px);
+}
+
+.mensual-dia .mensual-barra {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 0;
+  width: 0.22rem;
+  border-radius: 999px;
+}
+
+.mensual-dia .mensual-numero {
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.mensual-dia .mensual-temporada {
+  overflow: hidden;
+  color: #64748b;
+  font-size: 0.6rem;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mensual-dia .mensual-hito {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-top: auto;
+  overflow: hidden;
+  color: #92400e;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mensual-dia .mensual-hito::before {
+  content: "";
+  flex: none;
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: #f59e0b;
+}
+
+.mensual-dia.es-hoy {
+  border-color: #f59e0b;
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+}
+
+.mensual-dia.es-hoy .mensual-numero {
+  color: #b45309;
+}
+
+.mensual-dia.seleccionado {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.18);
+}
+
+.mensual-dia.es-domingo .mensual-numero {
+  color: #b45309;
+}
+
+.mensual-vacio {
+  visibility: hidden;
+  min-height: 4.4rem;
+  pointer-events: none;
+}
+
+.mensual-detalle {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: #f8fafc;
+}
+
+.mensual-detalle-vacio {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.mensual-detalle-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.mensual-detalle-fecha {
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.mensual-detalle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.mensual-detalle-chip .mensual-leyenda-punto {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+}
+
+.mensual-detalle-lista {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.55rem 0 0;
+  padding-left: 1.1rem;
+  color: #475569;
+  font-size: 0.78rem;
+}
+
+.mensual-detalle-lista strong {
+  color: #0f172a;
+}
+
+.mensual-detalle-desc {
+  margin: 0.55rem 0 0;
+  color: #475569;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.mensual-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .mensual-controles {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .mensual-mes-actual {
+    min-width: 6rem;
+  }
+
+  .mensual-semana,
+  .mensual-grid {
+    gap: 0.25rem;
+  }
+
+  .mensual-dia {
+    min-height: 3.4rem;
+    padding: 0.32rem 0.3rem 0.28rem 0.5rem;
+  }
+
+  .mensual-dia .mensual-temporada {
+    display: none;
+  }
+
+  .mensual-dia .mensual-hito {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .mensual-dia .mensual-hito::before {
+    width: 0.45rem;
+    height: 0.45rem;
+  }
+
+  .mensual-vacio {
+    min-height: 3.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-anio-actual,
+  .mensual-nav,
+  .mensual-hoy,
+  .mensual-dia {
+    transition: none;
+  }
+
+  .mensual-dia:hover {
+    transform: none;
+  }
+}
