@@ -396,9 +396,31 @@
     };
   }
 
+  /**
+   * Utilidades del calendario mensual. Se mantienen aquí, sin DOM, para poder
+   * probarlas en test.html junto con el resto del motor.
+   */
+  function diasDelMes(anio, mes) {
+    return new Date(anio, mes + 1, 0).getDate();
+  }
+
+  // Desplazamiento de la primera celda si la semana empieza en lunes.
+  function offsetLunesMes(anio, mes) {
+    return (new Date(anio, mes, 1).getDay() + 6) % 7;
+  }
+
+  function temporadaEnFecha(datos, iso) {
+    return datos.tiempos_liturgicos.find(t => iso >= t.inicio && iso <= t.fin) || null;
+  }
+
+  function hitosEnFecha(datos, iso) {
+    return datos.hitos.filter(h => h.fecha === iso);
+  }
+
   global.Calendario = {
     MESES_ES, MESES_SHORT, WEEKDAYS_ES,
     esBisiesto, sumarDias, formatearFechaES, formatearFechaCompletaES,
-    aISO, diaDelAnio, calcularPascua, primerDomingoAdviento, generar
+    aISO, diaDelAnio, calcularPascua, primerDomingoAdviento, generar,
+    diasDelMes, offsetLunesMes, temporadaEnFecha, hitosEnFecha
   };
 })(window);
