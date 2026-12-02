@@ -7,14 +7,33 @@
   'use strict';
 
   const {
-    MESES_SHORT, formatearFechaES, formatearFechaCompletaES,
-    diaDelAnio, sumarDias, calcularPascua, generar
+    MESES_ES, MESES_SHORT, formatearFechaES, formatearFechaCompletaES,
+    aISO, diaDelAnio, sumarDias, calcularPascua, generar,
+    diasDelMes, offsetLunesMes, temporadaEnFecha, hitosEnFecha
   } = Calendario;
 
   // Azul grisáceo de la rueda: más claro que el #0F172A original, con suficiente
   // contraste para el texto blanco del centro y de las etiquetas de los meses.
   const AZUL_RUEDA = '#334155';
   const AZUL_RUEDA_CLARO = '#475569';
+
+  // Paleta de la rueda: versiones más luminosas de los colores litúrgicos para
+  // que se distingan con claridad sobre el azul oscuro del gráfico. El resto de
+  // la interfaz (calendario mensual, panel de detalle) conserva los originales.
+  const COLORES_RUEDA = {
+    'navidad-inicio': '#FBBF24',
+    'navidad-fin': '#FBBF24',
+    'tiempo-pascual': '#FBBF24',
+    'ordinario-1': '#4ADE80',
+    'ordinario-2': '#4ADE80',
+    'cuaresma': '#A855F7',
+    'adviento': '#A855F7',
+    'semana-santa': '#F87171'
+  };
+
+  function colorRueda(d) {
+    return COLORES_RUEDA[d.id] || d.color;
+  }
 
   /* Animaciones con GSAP (local). Se desactivan con "menos movimiento". */
   const forzarAnimacion = new URLSearchParams(location.search).has('animar');
@@ -184,6 +203,11 @@
   let currentData = null;
   let selectedItemId = leerPreferencia('calendarioLiturgico.item', 'pascua');
   let ultimaAnimacionAnio = -Infinity;
+  let currentMonth = parseInt(leerPreferencia('calendarioLiturgico.mes', String(new Date().getMonth())), 10);
+  if (!Number.isInteger(currentMonth) || currentMonth < 0 || currentMonth > 11) {
+    currentMonth = new Date().getMonth();
+  }
+  let diaSeleccionadoMensual = null;
 
   function seleccionarTiempo(tiempo) {
     selectedItemId = tiempo.id;
@@ -438,7 +462,7 @@
       .join(
         enter => enter.append('path')
           .attr('class', 'season-arc sector-arc')
-          .attr('fill', d => d.color)
+          .attr('fill', d => colorRueda(d))
           .attr('stroke', '#FFFFFF').attr('stroke-width', 1.6)
           .each(function (d) {
             this._current = {
@@ -464,7 +488,7 @@
       .transition()
       .duration(650)
       .ease(d3.easeCubicOut)
-      .attr('fill', d => d.color)
+      .attr('fill', d => colorRueda(d))
       .attrTween('d', function (d) {
         const target = {
           startAngle: d.startRatio * 2 * Math.PI,
@@ -588,8 +612,8 @@
     layerSeasons.selectAll('path.season-arc')
       .attr('opacity', d => {
         const isSeasonSelected = currentData.tiempos_liturgicos.some(t => t.id === selectedItemId);
-        if (!isSeasonSelected) return 0.94;
-        return d.id === selectedItemId ? 1 : 0.45;
+        if (!isSeasonSelected) return 1;
+        return d.id === selectedItemId ? 1 : 0.68;
       });
     layerMilestones.selectAll('g.milestone-node')
       .attr('opacity', d => d.id === selectedItemId ? 1 : 0.9);
@@ -806,6 +830,221 @@
     });
   }
 
+  /* ---------------------------------------------------------------------- */
+  /* 4b. Calendario mensual                                                 */
+  /* ---------------------------------------------------------------------- */
+  function escaparHTML(valor) {
+    return String(valor).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function resumenDelMes(anio, mes) {
+    const total = diasDelMes(anio, mes);
+    const porTemporada = new Map();
+
+    for (let d = 1; d <= total; d++) {
+      const iso = aISO(new Date(anio, mes, d));
+      const temporada = temporadaEnFecha(currentData, iso);
+      if (!temporada) continue;
+      if (!porTemporada.has(temporada.id)) {
+        porTemporada.set(temporada.id, { temporada, dias: 0 });
+      }
+      porTemporada.get(temporada.id).dias++;
+    }
+
+    const prefijo = `${anio}-${String(mes + 1).padStart(2, '0')}`;
+    const hitosMes = currentData.hitos.filter(h => h.fecha.startsWith(prefijo));
+    return { total, porTemporada: Array.from(porTemporada.values()), hitosMes };
+  }
+
+  function renderDetalleMensual() {
+    const detalle = document.getElementById('mensual-detalle');
+    if (!detalle) return;
+
+    if (!diaSeleccionadoMensual) {
+      const resumen = resumenDelMes(currentYear, currentMonth);
+      const chipsTemporadas = resumen.porTemporada.map(({ temporada, dias }) => `
+        <span class="mensual-detalle-chip">
+          <span class="mensual-leyenda-punto" style="background:${temporada.color_hex}"></span>
+          ${escaparHTML(temporada.nombre)} · ${dias} día${dias === 1 ? '' : 's'}
+        </span>`).join('');
+      const chipsHitos = resumen.hitosMes.map(h => `
+        <span class="mensual-detalle-chip" style="color:#92400e;border-color:#fcd34d;background:#fffbeb">
+          ★ ${escaparHTML(h.nombre)} · ${escaparHTML(h.desplazamiento)}
+        </span>`).join('');
+
+      detalle.innerHTML = `
+        <p class="mensual-detalle-vacio">
+          ${MESES_ES[currentMonth]} de ${currentYear} · ${resumen.total} días.
+          Selecciona un día para ver su tiempo litúrgico y sus hitos.
+        </p>
+        <div class="mensual-resumen">${chipsTemporadas}${chipsHitos}</div>`;
+      return;
+    }
+
+    const [anio, mes, dia] = diaSeleccionadoMensual.split('-').map(Number);
+    const fecha = new Date(anio, mes - 1, dia);
+    const temporada = temporadaEnFecha(currentData, diaSeleccionadoMensual);
+    const hitos = hitosEnFecha(currentData, diaSeleccionadoMensual).map(h => h._raw || h);
+    const esHoy = diaSeleccionadoMensual === aISO(new Date());
+    const hitosTexto = hitos.length
+      ? hitos.map(h => `${escaparHTML(h.nombre)} (${escaparHTML(h.desplazamiento)})`).join('; ')
+      : 'Sin hito especial en esta fecha.';
+
+    detalle.innerHTML = `
+      <div class="mensual-detalle-cabecera">
+        <span class="mensual-detalle-fecha">${formatearFechaCompletaES(fecha)}</span>
+        ${esHoy ? '<span class="mensual-detalle-chip" style="color:#b45309;border-color:#fcd34d;background:#fffbeb">Hoy</span>' : ''}
+        ${temporada ? `<span class="mensual-detalle-chip">
+          <span class="mensual-leyenda-punto" style="background:${temporada.color_hex}"></span>
+          ${escaparHTML(temporada.nombre)}
+        </span>` : ''}
+      </div>
+      <ul class="mensual-detalle-lista">
+        <li><strong>Color litúrgico:</strong> ${temporada ? escaparHTML(temporada.color_liturgico) : '—'}</li>
+        <li><strong>Día del año:</strong> ${diaDelAnio(fecha)} de ${currentData.dias_totales}</li>
+        <li><strong>Hitos:</strong> ${hitosTexto}</li>
+      </ul>
+      ${temporada && temporada._raw ? `<p class="mensual-detalle-desc">${escaparHTML(temporada._raw.descripcion)}</p>` : ''}`;
+  }
+
+  function seleccionarDiaMensual(iso) {
+    diaSeleccionadoMensual = iso;
+    document.querySelectorAll('#mensual-grid .mensual-dia').forEach(btn => {
+      const activo = btn.dataset.fecha === iso;
+      btn.classList.toggle('seleccionado', activo);
+      btn.setAttribute('aria-pressed', activo ? 'true' : 'false');
+    });
+    renderDetalleMensual();
+  }
+
+  function renderCalendarioMensual(data) {
+    if (!data) return;
+    const contenedor = document.getElementById('mensual-grid');
+    if (!contenedor) return;
+
+    document.getElementById('mensual-anio').textContent = currentYear;
+    document.getElementById('mensual-anio-control').textContent = currentYear;
+    document.getElementById('mensual-mes').textContent = MESES_ES[currentMonth];
+
+    const leyenda = document.getElementById('mensual-leyenda');
+    const coloresVistos = new Set();
+    leyenda.innerHTML = '';
+    data.tiempos_liturgicos.forEach(t => {
+      if (coloresVistos.has(t.color_hex)) return;
+      coloresVistos.add(t.color_hex);
+      const item = document.createElement('span');
+      item.className = 'mensual-leyenda-item';
+      item.innerHTML = `<span class="mensual-leyenda-punto" style="background:${t.color_hex}"></span>${escaparHTML(t.color_liturgico)}`;
+      leyenda.appendChild(item);
+    });
+
+    contenedor.innerHTML = '';
+    const totalDias = diasDelMes(currentYear, currentMonth);
+    const offset = offsetLunesMes(currentYear, currentMonth);
+    const hoyISO = aISO(new Date());
+
+    for (let i = 0; i < offset; i++) {
+      const vacio = document.createElement('div');
+      vacio.className = 'mensual-vacio';
+      contenedor.appendChild(vacio);
+    }
+
+    for (let dia = 1; dia <= totalDias; dia++) {
+      const fecha = new Date(currentYear, currentMonth, dia);
+      const iso = aISO(fecha);
+      const temporada = temporadaEnFecha(data, iso);
+      const hitos = hitosEnFecha(data, iso).map(h => h._raw || h);
+      const boton = document.createElement('button');
+
+      boton.type = 'button';
+      boton.className = 'mensual-dia';
+      boton.dataset.fecha = iso;
+      boton.setAttribute('aria-pressed', iso === diaSeleccionadoMensual ? 'true' : 'false');
+      boton.setAttribute('aria-label',
+        `${formatearFechaCompletaES(fecha)}. ${temporada ? temporada.nombre : 'Sin tiempo litúrgico'}. ` +
+        `${hitos.length ? 'Hitos: ' + hitos.map(h => h.nombre).join(', ') : 'Sin hito especial'}.`
+      );
+
+      if (fecha.getDay() === 0) boton.classList.add('es-domingo');
+      if (iso === hoyISO) {
+        boton.classList.add('es-hoy');
+        boton.setAttribute('aria-current', 'date');
+      }
+      if (iso === diaSeleccionadoMensual) boton.classList.add('seleccionado');
+
+      boton.innerHTML = `
+        <span class="mensual-barra" style="background:${temporada ? temporada.color_hex : '#94A3B8'}"></span>
+        <span class="mensual-numero">${dia}</span>
+        <span class="mensual-temporada">${temporada ? escaparHTML(temporada.nombre) : ''}</span>
+        ${hitos.length ? `<span class="mensual-hito">${escaparHTML(hitos.map(h => h.nombre).join(' · '))}</span>` : ''}`;
+
+      boton.addEventListener('click', () => seleccionarDiaMensual(iso));
+      contenedor.appendChild(boton);
+    }
+
+    const resto = (7 - ((offset + totalDias) % 7)) % 7;
+    for (let i = 0; i < resto; i++) {
+      const vacio = document.createElement('div');
+      vacio.className = 'mensual-vacio';
+      contenedor.appendChild(vacio);
+    }
+
+    renderDetalleMensual();
+  }
+
+  function cambiarMes(delta) {
+    let mes = currentMonth + delta;
+    let anio = currentYear;
+
+    if (mes < 0) { mes = 11; anio--; }
+    if (mes > 11) { mes = 0; anio++; }
+
+    if (anio < 1900 || anio > 2100) {
+      showToast('El rango del calendario es 1900–2100');
+      return;
+    }
+
+    currentMonth = mes;
+    guardarPreferencia('calendarioLiturgico.mes', currentMonth);
+    diaSeleccionadoMensual = null;
+
+    if (anio !== currentYear) {
+      setYear(anio);
+    } else {
+      renderCalendarioMensual(currentData);
+    }
+  }
+
+  function irAlMesActual() {
+    const hoy = new Date();
+    const anio = hoy.getFullYear();
+
+    if (anio < 1900 || anio > 2100) {
+      showToast('El año actual está fuera del rango 1900–2100');
+      return;
+    }
+
+    currentMonth = hoy.getMonth();
+    diaSeleccionadoMensual = aISO(hoy);
+    guardarPreferencia('calendarioLiturgico.mes', currentMonth);
+    setYear(anio);
+    showToast(`Hoy: ${formatearFechaCompletaES(hoy)}`);
+  }
+
+  function actualizarBotonAnioActual() {
+    const boton = document.getElementById('btn-anio-actual');
+    if (!boton) return;
+    const anioActual = new Date().getFullYear();
+    const esActual = currentYear === anioActual;
+    boton.classList.toggle('es-anio-actual', esActual);
+    boton.title = esActual ? 'Ya estás en el año actual' : `Volver a ${anioActual}`;
+    boton.setAttribute('aria-label', esActual
+      ? 'Año actual, ya seleccionado'
+      : `Volver al año actual (${anioActual})`);
+  }
+
   function renderAlgorithmSteps(data) {
     const c = data.computo_lunisolar;
     const p = c.parametros_meeus;
@@ -1002,6 +1241,12 @@
     renderAlgorithmSteps(currentData);
     updateJSONInspector(currentData);
 
+    if (diaSeleccionadoMensual && !diaSeleccionadoMensual.startsWith(`${currentYear}-`)) {
+      diaSeleccionadoMensual = null;
+    }
+    renderCalendarioMensual(currentData);
+    actualizarBotonAnioActual();
+
     const hito = currentData.hitos.find(h => h.id === selectedItemId);
     const tiempo = currentData.tiempos_liturgicos.find(t => t.id === selectedItemId);
     if (hito) {
@@ -1018,6 +1263,21 @@
   /* ---------------------------------------------------------------------- */
   /* 6. Eventos e inicialización                                            */
   /* ---------------------------------------------------------------------- */
+  // Las muestras de la leyenda deben coincidir con los colores reales de la rueda.
+  function sincronizarLeyendaRueda() {
+    const pares = [
+      ['.bg-liturgical-green', COLORES_RUEDA['ordinario-1']],
+      ['.bg-liturgical-gold', COLORES_RUEDA['tiempo-pascual']],
+      ['.bg-liturgical-purple', COLORES_RUEDA['cuaresma']],
+      ['.bg-liturgical-red', COLORES_RUEDA['semana-santa']]
+    ];
+    pares.forEach(([selector, color]) => {
+      document.querySelectorAll(selector).forEach(el => {
+        el.style.backgroundColor = color;
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     // El indicador de foco solo aparece al navegar con teclado, nunca al hacer clic.
     window.addEventListener('keydown', e => {
@@ -1033,6 +1293,18 @@
     document.querySelectorAll('.quick-year-btn').forEach(btn => {
       btn.addEventListener('click', () => setYear(btn.dataset.year));
     });
+
+    const btnAnioActual = document.getElementById('btn-anio-actual');
+    if (btnAnioActual) btnAnioActual.addEventListener('click', irAlMesActual);
+
+    const btnMesAnterior = document.getElementById('btn-mes-anterior');
+    if (btnMesAnterior) btnMesAnterior.addEventListener('click', () => cambiarMes(-1));
+
+    const btnMesSiguiente = document.getElementById('btn-mes-siguiente');
+    if (btnMesSiguiente) btnMesSiguiente.addEventListener('click', () => cambiarMes(1));
+
+    const btnMesHoy = document.getElementById('btn-mes-hoy');
+    if (btnMesHoy) btnMesHoy.addEventListener('click', irAlMesActual);
 
     document.querySelectorAll('.didactic-tab').forEach(tabBtn => {
       tabBtn.addEventListener('click', () => {
@@ -1080,6 +1352,7 @@
       });
     }
     actualizarBotonSonido();
+    sincronizarLeyendaRueda();
 
     setYear(currentYear);
 
