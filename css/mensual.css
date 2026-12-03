@@ -328,6 +328,80 @@
   line-height: 1.55;
 }
 
+.mensual-detalle-bloque {
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.mensual-detalle-subtitulo {
+  margin: 0 0 0.45rem;
+  color: #0f172a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mensual-rango {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid rgba(51, 65, 85, 0.18);
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mensual-santoral,
+.mensual-lecturas {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #475569;
+  font-size: 0.78rem;
+}
+
+.mensual-santoral li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.mensual-lecturas li {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.mensual-lectura-tipo {
+  color: #334155;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.mensual-lectura-cita {
+  color: #0f172a;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .mensual-lecturas li {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+}
+
 .mensual-resumen {
   display: flex;
   flex-wrap: wrap;

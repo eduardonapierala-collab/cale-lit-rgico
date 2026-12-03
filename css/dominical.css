@@ -1,0 +1,386 @@
+/* ==========================================================================
+   Calendario dominical anual
+   Año litúrgico completo por ciclos A, B, C y domingos del evangelio de Juan.
+   ========================================================================== */
+
+.dominical-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+@media (min-width: 768px) {
+  .dominical-cabecera {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.dominical-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.dominical-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.32rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.55rem;
+  background: #f8fafc;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.dominical-tab:hover {
+  border-color: #94a3b8;
+  background: #e2e8f0;
+}
+
+.dominical-tab:active {
+  transform: scale(0.97);
+}
+
+.dominical-tab.is-active {
+  border-color: #0f172a;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.dominical-tab.is-active:hover {
+  background: #1e293b;
+}
+
+.dominical-tab:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.dominical-tab-sigla {
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.dominical-tab-detalle {
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.62rem;
+  opacity: 0.72;
+}
+
+.dominical-tab.es-ciclo-actual::after {
+  content: "";
+  width: 0.32rem;
+  height: 0.32rem;
+  margin-left: 0.08rem;
+  border-radius: 999px;
+  background: #f59e0b;
+  align-self: center;
+}
+
+.dominical-tab.is-active.es-ciclo-actual::after {
+  background: #fcd34d;
+}
+
+.dominical-resumen {
+  margin-top: 1rem;
+}
+
+.dominical-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.dominical-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.dominical-chip strong {
+  color: #0f172a;
+}
+
+.dominical-chip.es-destacado {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.dominical-nota {
+  margin: 0.6rem 0 0;
+  color: #64748b;
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.dominical-tabla-envoltura {
+  margin-top: 0.85rem;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+}
+
+.dominical-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.dominical-tabla thead th {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dominical-tabla tbody th,
+.dominical-tabla tbody td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: left;
+  vertical-align: top;
+}
+
+.dominical-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dominical-grupo th {
+  padding: 0.55rem 0.6rem;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.dominical-grupo:first-child th {
+  border-top: none;
+}
+
+.dominical-color {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 0.18rem;
+  vertical-align: baseline;
+}
+
+.dominical-grupo-cuenta {
+  margin-left: 0.45rem;
+  color: #94a3b8;
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.dominical-fecha {
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dominical-anio {
+  color: #94a3b8;
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+
+.dominical-nombre {
+  display: block;
+  color: #0f172a;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.dominical-rango {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.02rem 0.35rem;
+  border: 1px solid rgba(51, 65, 85, 0.18);
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.55rem;
+  font-weight: 700;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.dominical-ref {
+  display: block;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.dominical-evangelio .dominical-ref {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.dominical-fila.es-hoy {
+  background: #fffbeb;
+}
+
+.dominical-fila.es-hoy .dominical-nombre,
+.dominical-fila.es-hoy .dominical-fecha {
+  color: #b45309;
+}
+
+.dominical-vacio {
+  margin: 0;
+  padding: 1rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 760px) {
+  .dominical-tabla-envoltura {
+    overflow: visible;
+    border: none;
+  }
+
+  .dominical-tabla,
+  .dominical-tabla tbody,
+  .dominical-tabla tr,
+  .dominical-tabla th,
+  .dominical-tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .dominical-tabla thead {
+    display: none;
+  }
+
+  .dominical-tabla tbody tr.dominical-grupo {
+    margin-top: 0.7rem;
+  }
+
+  .dominical-grupo th {
+    padding: 0.35rem 0 0.2rem;
+    border: none;
+    background: transparent;
+    font-size: 0.72rem;
+  }
+
+  .dominical-fila {
+    display: block !important;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.7rem;
+    background: #fff;
+  }
+
+  .dominical-tabla .dominical-fila > td {
+    display: block;
+    margin-top: 0.15rem;
+    padding: 0;
+    border: none;
+    font-size: 0.7rem;
+    line-height: 1.35;
+  }
+
+  /* Las cuatro lecturas fluyen en un solo párrafo para que la tarjeta no
+     crezca con una línea por referencia en pantallas estrechas. */
+  .dominical-tabla .dominical-fila > td[data-label="1.ª lectura"],
+  .dominical-tabla .dominical-fila > td[data-label="Salmo"],
+  .dominical-tabla .dominical-fila > td[data-label="2.ª lectura"],
+  .dominical-tabla .dominical-fila > td[data-label="Evangelio"] {
+    display: inline;
+    margin-right: 0.3rem;
+  }
+
+  .dominical-tabla .dominical-fila > td[data-label="1.ª lectura"]::after,
+  .dominical-tabla .dominical-fila > td[data-label="Salmo"]::after,
+  .dominical-tabla .dominical-fila > td[data-label="2.ª lectura"]::after {
+    content: "·";
+    margin-left: 0.3rem;
+    color: #cbd5e1;
+  }
+
+  .dominical-tabla .dominical-fila > td::before {
+    content: attr(data-label);
+    display: inline;
+    margin-right: 0.28rem;
+    color: #94a3b8;
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .dominical-tabla .dominical-fila > td .dominical-ref {
+    display: inline;
+  }
+
+  .dominical-tabla .dominical-fila > td[data-label="Fecha"],
+  .dominical-tabla .dominical-fila > td[data-label="Domingo"] {
+    margin-top: 0;
+    margin-bottom: 0.1rem;
+  }
+
+  .dominical-tabla .dominical-fila > td[data-label="Fecha"]::before,
+  .dominical-tabla .dominical-fila > td[data-label="Domingo"]::before {
+    display: none;
+  }
+
+  .dominical-tabla .dominical-fila > td[data-label="Domingo"] .dominical-nombre {
+    font-size: 0.86rem;
+  }
+
+  .dominical-fila.es-hoy {
+    border-color: #fcd34d;
+    background: #fffbeb;
+  }
+}
+
+@media print {
+  .dominical-tabs {
+    display: none;
+  }
+
+  .dominical-tabla-envoltura {
+    overflow: visible;
+  }
+
+  .dominical-fila {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dominical-tab {
+    transition: none;
+  }
+
+  .dominical-tab:active {
+    transform: none;
+  }
+}

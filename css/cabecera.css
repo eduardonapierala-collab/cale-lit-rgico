@@ -1,0 +1,186 @@
+/* ==========================================================================
+   Cabecera compacta
+   Barra superior minimalista: marca pequeña y selector de año discreto.
+   ========================================================================== */
+
+.cabecera-app {
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.cabecera-barra {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+.cabecera-logo {
+  height: 42px;
+  width: auto;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.cabecera-subtitulo {
+  margin-top: 1px;
+  color: rgba(251, 191, 36, 0.78);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+}
+
+/* Navegación de año: botones − / + */
+.cabecera-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.45rem;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.cabecera-nav:hover {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+}
+
+.cabecera-nav:active {
+  transform: scale(0.94);
+}
+
+/* Campo de año: sin etiqueta visible, ancho justo */
+.cabecera-input {
+  width: 4.1rem;
+  padding: 0.15rem 0.1rem;
+  border-radius: 0.45rem;
+  border: 1px solid #334155;
+  background: transparent;
+  color: #fbbf24;
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.cabecera-input::-webkit-inner-spin-button,
+.cabecera-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cabecera-input:focus {
+  outline: none;
+  border-color: #fbbf24;
+}
+
+.cabecera-sep {
+  width: 1px;
+  height: 1.1rem;
+  margin: 0 0.25rem;
+  background: #334155;
+}
+
+/* Píldoras de año rápido */
+.quick-year-btn {
+  padding: 0.18rem 0.42rem;
+  border-radius: 0.4rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.quick-year-btn:hover {
+  color: #e2e8f0;
+  background: rgba(51, 65, 85, 0.6);
+}
+
+.quick-year-btn.is-active {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(251, 191, 36, 0.4);
+  font-weight: 600;
+}
+
+/* Botón "Año actual" integrado y discreto */
+.cabecera-app .btn-anio-actual {
+  padding: 0.18rem 0.45rem;
+  border-radius: 0.4rem;
+  border-color: transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  gap: 0.25rem;
+}
+
+.cabecera-app .btn-anio-actual:hover {
+  color: #e2e8f0;
+  background: rgba(51, 65, 85, 0.6);
+  border-color: transparent;
+}
+
+.cabecera-anio-actual-texto {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .cabecera-anio-actual-texto {
+    display: inline;
+  }
+}
+
+@media (max-width: 480px) {
+  .cabecera-logo {
+    height: 34px;
+  }
+
+  .cabecera-subtitulo {
+    font-size: 0.55rem;
+    letter-spacing: 0.11em;
+  }
+}
+
+/* En pantallas muy estrechas (320 px) el selector debe caber sin scroll
+   horizontal; los controles siguen siendo los mismos, solo más juntos. */
+@media (max-width: 360px) {
+  .cabecera-controles {
+    gap: 0.08rem;
+  }
+
+  .cabecera-sep {
+    margin: 0 0.08rem;
+  }
+
+  .cabecera-nav {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .cabecera-input {
+    width: 3.65rem;
+    font-size: 0.8rem;
+  }
+
+  .cabecera-controles .quick-year-btn,
+  .cabecera-controles .btn-anio-actual {
+    padding-right: 0.26rem;
+    padding-left: 0.26rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabecera-nav,
+  .quick-year-btn {
+    transition: none;
+  }
+}
