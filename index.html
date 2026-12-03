@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/mensual.css" />
+  <link rel="stylesheet" href="css/dominical.css" />
+  <link rel="stylesheet" href="css/cabecera.css" />
 </head>
 <body class="antialiased selection:bg-amber-500/20 selection:text-amber-900">
 
@@ -19,56 +21,30 @@
   </div>
 
   <!-- HEADER & CONTROL BAR -->
-  <header class="bg-deep-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <!-- Brand / Title -->
-        <div class="flex items-start sm:items-center gap-3.5">
-          <!-- LOGOTIPO LOCAL (200x325): sin cajetín, escalado conservando proporción. -->
-          <img id="logo-cabecera" src="logo.svg" alt="Logotipo del Calendario Litúrgico" class="object-contain shrink-0" style="height: 84px; width: auto; margin-right: 20px;" />
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-semibold">Infografía Astronómica &amp; Litúrgica</span>
-              <span class="hidden sm:inline-block text-slate-600">•</span>
-              <span class="hidden sm:inline-block text-xs text-slate-300">Cómputo Lunisolar</span>
-            </div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Calendario Litúrgico Católico</h1>
+  <header class="cabecera-app text-white sticky top-0 z-40">
+    <div class="cabecera-barra max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Marca -->
+        <div class="flex items-center gap-2 min-w-0">
+          <img id="logo-cabecera" src="logo.svg" alt="Logotipo del Calendario Litúrgico" class="cabecera-logo object-contain shrink-0" />
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">Calendario Litúrgico Católico</h1>
+            <p class="cabecera-subtitulo font-mono uppercase leading-tight">Infografía astronómica &amp; litúrgica</p>
           </div>
         </div>
 
-        <!-- Year Selector Control -->
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div class="flex items-center justify-between sm:justify-start gap-2">
-            <button id="btn-prev-year" aria-label="Año anterior" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-deep-700 active:scale-95 text-white text-lg font-bold flex items-center justify-center transition">
-              −
-            </button>
-            <div class="px-2 text-center">
-              <label for="input-year" class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">Año Civil</label>
-              <input id="input-year" type="number" min="1900" max="2100" value="2026" class="w-24 bg-slate-900/90 border border-slate-600 rounded-lg text-center text-xl font-black font-mono text-amber-400 py-0.5 focus:outline-none focus:border-amber-400" />
-            </div>
-            <button id="btn-next-year" aria-label="Año siguiente" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-deep-700 active:scale-95 text-white text-lg font-bold flex items-center justify-center transition">
-              +
-            </button>
-          </div>
-
-          <div class="flex-1 min-w-[155px] sm:min-w-[180px] px-1">
-            <input id="year-slider" type="range" min="1900" max="2100" value="2026" class="w-full" />
-            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-0.5">
-              <span>1900</span>
-              <span>2000</span>
-              <span>2100</span>
-            </div>
-          </div>
-
-          <!-- Notable Years Quick Pills -->
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button data-year="2025" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2025</button>
-            <button data-year="2026" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-deep-700 text-amber-300 border border-amber-400/40 font-semibold transition">2026</button>
-            <button data-year="2027" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2027</button>
-            <button id="btn-anio-actual" type="button" title="Volver al año actual" class="btn-anio-actual">
-              <span aria-hidden="true">↺</span><span>Año actual</span>
-            </button>
-          </div>
+        <!-- Selector de año compacto -->
+        <div class="cabecera-controles flex items-center gap-1" role="group" aria-label="Selector de año">
+          <button id="btn-prev-year" type="button" aria-label="Año anterior" title="Año anterior" class="cabecera-nav">−</button>
+          <input id="input-year" type="number" min="1900" max="2100" value="2026" inputmode="numeric" aria-label="Año civil" class="cabecera-input" />
+          <button id="btn-next-year" type="button" aria-label="Año siguiente" title="Año siguiente" class="cabecera-nav">+</button>
+          <span class="cabecera-sep" aria-hidden="true"></span>
+          <button data-year="2025" type="button" class="quick-year-btn">2025</button>
+          <button data-year="2026" type="button" class="quick-year-btn is-active">2026</button>
+          <button data-year="2027" type="button" class="quick-year-btn">2027</button>
+          <button id="btn-anio-actual" type="button" title="Volver al año actual" class="btn-anio-actual">
+            <span aria-hidden="true">↺</span><span class="cabecera-anio-actual-texto">Año actual</span>
+          </button>
         </div>
       </div>
     </div>
@@ -80,7 +56,7 @@
     <!-- KPI SUMMARY CARDS WITH MOON PHASE ICONS -->
     <section aria-label="Indicadores astronómicos y litúrgicos clave" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- KPI 1: Domingo de Pascua -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+      <div class="bg-slate-100 rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Domingo de Pascua</span>
           <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-900 border border-amber-300">Día 0 · Blanco/Oro</span>
@@ -101,7 +77,7 @@
       </div>
 
       <!-- KPI 2: Luna Llena Pascual & Pésaj -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+      <div class="bg-slate-100 rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Luna Llena / Pésaj</span>
           <span class="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-full bg-blue-50 text-deep-700 border border-blue-200">14 de Nisán</span>
@@ -124,7 +100,7 @@
       </div>
 
       <!-- KPI 3: Ciclo Metónico y Epacta -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+      <div class="bg-slate-100 rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Ciclo de Metón (19a)</span>
           <span id="kpi-embolismic-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">Año Común (12m)</span>
@@ -147,7 +123,7 @@
       </div>
 
       <!-- KPI 4: Inicio del Año Litúrgico (Adviento) -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+      <div class="bg-slate-100 rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1.er Dom. Adviento</span>
           <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-900 border border-purple-200">Morado</span>
@@ -198,14 +174,14 @@
 
       
       <!-- Left / Center: D3 Concentric Wheel Card (7 cols) -->
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+      <div class="lg:col-span-7 bg-slate-100 rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
 
 
         <!-- SVG Container -->
         <div id="wheel-chart-container" class="svg-container mb-3 max-w-[590px] mx-auto"></div>
 
         <!-- Footer Legend on Wheel -->
-        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+        <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
           <div class="flex flex-wrap items-center gap-4">
             <span class="inline-flex items-center gap-1.5">
               <span class="inline-block w-3.5 h-2 rounded bg-sky-500"></span>
@@ -465,6 +441,38 @@
       </div>
     </section>
 
+    <!-- CALENDARIO DOMINICAL ANUAL -->
+    <section id="calendario-dominical" aria-label="Calendario dominical anual" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 mt-6">
+      <div class="dominical-cabecera">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-deep-900">Calendario dominical</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Domingos del año litúrgico con sus referencias de lecturas. Cambia entre los ciclos
+            <strong class="text-deep-700">A</strong>, <strong class="text-deep-700">B</strong>,
+            <strong class="text-deep-700">C</strong> o consulta los domingos del evangelio de Juan.
+          </p>
+        </div>
+        <div id="dominical-tabs" class="dominical-tabs" role="tablist" aria-label="Ciclo dominical">
+          <button type="button" id="tab-ciclo-a" class="dominical-tab is-active" data-ciclo="A" role="tab" aria-selected="true" aria-controls="dominical-panel">
+            <span class="dominical-tab-sigla">A</span><span class="dominical-tab-detalle">2026</span>
+          </button>
+          <button type="button" id="tab-ciclo-b" class="dominical-tab" data-ciclo="B" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
+            <span class="dominical-tab-sigla">B</span><span class="dominical-tab-detalle">2027</span>
+          </button>
+          <button type="button" id="tab-ciclo-c" class="dominical-tab" data-ciclo="C" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
+            <span class="dominical-tab-sigla">C</span><span class="dominical-tab-detalle">2025</span>
+          </button>
+          <button type="button" id="tab-ciclo-juan" class="dominical-tab" data-ciclo="Juan" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
+            <span class="dominical-tab-sigla">Juan</span><span class="dominical-tab-detalle">Jn</span>
+          </button>
+        </div>
+      </div>
+      <div id="dominical-resumen" class="dominical-resumen" aria-live="polite"></div>
+      <div id="dominical-panel" class="dominical-panel" role="tabpanel" aria-labelledby="tab-ciclo-a">
+        <div id="dominical-lista" class="dominical-lista"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- FOOTER -->
@@ -478,6 +486,7 @@
   <script src="js/d3.v7.min.js"></script>
   <script src="js/gsap.min.js"></script>
   <script src="js/calendario.js"></script>
+  <script src="js/datos-diarios.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
