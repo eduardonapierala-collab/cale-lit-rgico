@@ -417,10 +417,430 @@
     return datos.hitos.filter(h => h.fecha === iso);
   }
 
+  /* ---------------------------------------------------------------------- */
+  /* 5. Santoral y lecturas del día                                         */
+  /* ---------------------------------------------------------------------- */
+  const RANGOS = {
+    S: 'Solemnidad', F: 'Fiesta', M: 'Memoria', m: 'Memoria opcional',
+    c: 'Conmemoración', D: 'Domingo', f: 'Feria', A: 'Día penitencial'
+  };
+  const RANGO_VALOR = { S: 6, F: 5, M: 4, m: 3, c: 2, D: 1, f: 0, A: 5 };
+
+  // Fiestas del Señor que, en domingo del Tiempo Ordinario, prevalecen.
+  const FESTIVIDADES_SENOR = new Set([
+    'la-presentacion-del-senor',
+    'la-transfiguracion-del-senor',
+    'la-exaltacion-de-la-santa-cruz',
+    'la-dedicacion-de-la-basilica-de-letran'
+  ]);
+
+  function fechaDesdeISO(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function mesDia(iso) {
+    return iso.slice(5);
+  }
+
+  function datosPascua(year) {
+    const easter = calcularPascua(year).easterDate;
+    return {
+      easter,
+      ceniza: sumarDias(easter, -46),
+      ramos: sumarDias(easter, -7),
+      jueves: sumarDias(easter, -3),
+      viernes: sumarDias(easter, -2),
+      sabado: sumarDias(easter, -1),
+      misericordia: sumarDias(easter, 7),
+      ascension: sumarDias(easter, 39),
+      pentecostes: sumarDias(easter, 49),
+      trinidad: sumarDias(easter, 56),
+      corpus: sumarDias(easter, 60),
+      sagradoCorazon: sumarDias(easter, 68),
+      inmaculadoCorazon: sumarDias(easter, 69),
+      madreIglesia: sumarDias(easter, 50)
+    };
+  }
+
+  function fechaBautismo(year) {
+    const epifania = new Date(year, 0, 6);
+    const dow = epifania.getDay();
+    return sumarDias(epifania, dow === 0 ? 7 : 7 - dow);
+  }
+
+  function anioLiturgicoEnFecha(iso) {
+    const fecha = fechaDesdeISO(iso);
+    const adviento = primerDomingoAdviento(fecha.getFullYear());
+    return aISO(fecha) >= aISO(adviento)
+      ? fecha.getFullYear() + 1
+      : fecha.getFullYear();
+  }
+
+  function cicloDominicalEnFecha(iso) {
+    const resto = anioLiturgicoEnFecha(iso) % 3;
+    return resto === 1 ? 'A' : resto === 2 ? 'B' : 'C';
+  }
+
+  function cicloFerialEnFecha(iso) {
+    return anioLiturgicoEnFecha(iso) % 2 === 0 ? 'II' : 'I';
+  }
+
+  function numeroRomano(n) {
+    const tablas = [
+      [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'],
+      [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'],
+      [5, 'V'], [4, 'IV'], [1, 'I']
+    ];
+    let resto = Math.max(0, Math.floor(n));
+    let salida = '';
+    for (const [valor, letra] of tablas) {
+      while (resto >= valor) { salida += letra; resto -= valor; }
+    }
+    return salida || '0';
+  }
+
+  function claveDiaFerial(fecha) {
+    return fecha.getDay() === 0 ? 7 : fecha.getDay() + 1;
+  }
+
+  function semanaAdvientoEnFecha(iso) {
+    const fecha = fechaDesdeISO(iso);
+    const inicio = primerDomingoAdviento(fecha.getFullYear());
+    return Math.floor((fecha - inicio) / 604800000) + 1;
+  }
+
+  function semanaCuaresmaEnFecha(iso, p) {
+    return Math.floor((fechaDesdeISO(iso) - sumarDias(p.ceniza, 4)) / 604800000) + 1;
+  }
+
+  function semanaPascuaEnFecha(iso, p) {
+    return Math.floor((fechaDesdeISO(iso) - p.easter) / 604800000) + 1;
+  }
+
+  /**
+   * Número de semana del Tiempo Ordinario (1..34). Para los domingos se usa
+   * la semana del lunes siguiente: el domingo que cierra la semana N es el
+   * «N+1 Domingo del Tiempo Ordinario».
+   */
+  function numeroSemanaOrdinario(iso, year) {
+    const fecha = fechaDesdeISO(iso);
+    const p = datosPascua(year);
+    const bautismo = fechaBautismo(year);
+    const lunesBautismo = sumarDias(bautismo, 1);
+    const adviento = primerDomingoAdviento(year);
+    const lunesAdviento = sumarDias(adviento, -6);
+    const lunesRef = fecha.getDay() === 0
+      ? sumarDias(fecha, 1)
+      : sumarDias(fecha, -((fecha.getDay() + 6) % 7));
+
+    if (fecha < p.ceniza) {
+      return Math.floor((lunesRef - lunesBautismo) / 604800000) + 1;
+    }
+    const dif = Math.floor((lunesAdviento - lunesRef) / 604800000);
+    return 34 - dif;
+  }
+
+  function trasladosFijos(year, p) {
+    const traslados = [];
+    const inmaculada = new Date(year, 11, 8);
+    if (inmaculada.getDay() === 0) {
+      traslados.push({ desde: '12-08', hasta: '12-09', slug: 'inmaculada-concepcion' });
+    }
+
+    const sanJose = new Date(year, 2, 19);
+    const finOctavaPascua = sumarDias(p.easter, 7);
+    let destinoJose = null;
+    if (sanJose.getDay() === 0) {
+      destinoJose = '03-20';
+    } else if (sanJose >= p.ramos && sanJose <= finOctavaPascua) {
+      destinoJose = aISO(sumarDias(p.ramos, -1)).slice(5);
+    }
+    if (destinoJose && destinoJose !== '03-19') {
+      traslados.push({ desde: '03-19', hasta: destinoJose, slug: 'san-jose' });
+    }
+
+    const anunciacion = new Date(year, 2, 25);
+    let destinoAnunciacion = null;
+    if (anunciacion >= p.ramos && anunciacion <= finOctavaPascua) {
+      destinoAnunciacion = aISO(sumarDias(p.easter, 8)).slice(5);
+    } else if (anunciacion.getDay() === 0) {
+      destinoAnunciacion = '03-26';
+    }
+    if (destinoAnunciacion && destinoAnunciacion !== '03-25') {
+      traslados.push({ desde: '03-25', hasta: destinoAnunciacion, slug: 'anunciacion' });
+    }
+    return traslados;
+  }
+
+  function fijoDelDia(iso, year, datosDiarios, p) {
+    const md = mesDia(iso);
+    const base = (datosDiarios.santoralFijo[md] || []).map(a => ({
+      nombre: a[0], rango: a[1], slug: a[2]
+    }));
+    const traslados = trasladosFijos(year, p);
+    const fuera = new Set(traslados.filter(t => t.desde === md).map(t => t.slug));
+    const entradas = base.filter(e => !fuera.has(e.slug));
+
+    for (const t of traslados.filter(t => t.hasta === md)) {
+      const original = (datosDiarios.santoralFijo[t.desde] || []).find(a => a[2] === t.slug);
+      if (original) {
+        entradas.push({ nombre: original[0], rango: original[1], slug: original[2], trasladada: true });
+      }
+    }
+
+    const vistos = new Set();
+    return entradas.filter(e => {
+      const clave = e.slug || e.nombre;
+      if (vistos.has(clave)) return false;
+      vistos.add(clave);
+      return true;
+    });
+  }
+
+  function claveMovible(iso, year, p) {
+    if (iso === aISO(p.ceniza)) return 'ash-wednesday';
+    if (iso === aISO(p.ramos)) return 'palm-sunday';
+    if (iso === aISO(p.jueves)) return 'holy-thursday';
+    if (iso === aISO(p.viernes)) return 'good-friday';
+    if (iso === aISO(p.sabado)) return 'holy-saturday';
+    if (iso === aISO(p.easter)) return 'easter-sunday';
+    if (iso === aISO(p.misericordia)) return 'divine-mercy';
+    if (iso === aISO(p.ascension)) return 'ascension';
+    if (iso === aISO(p.pentecostes)) return 'pentecost';
+    if (iso === aISO(p.trinidad)) return 'trinity';
+    if (iso === aISO(p.corpus)) return 'corpus-christi';
+    if (iso === aISO(p.sagradoCorazon)) return 'sacred-heart';
+    if (iso === aISO(p.inmaculadoCorazon)) return 'immaculate-heart';
+    if (iso === aISO(p.madreIglesia)) return 'mary-mother-church';
+
+    const adviento = primerDomingoAdviento(year);
+    if (iso === aISO(sumarDias(adviento, -7))) return 'christ-king';
+
+    // Sagrada Familia: domingo dentro de la octava de Navidad; si no lo hay,
+    // el 30 de diciembre (cuando la Navidad cae en domingo).
+    let sagradaFamilia = null;
+    for (let d = 26; d <= 31; d++) {
+      const f = new Date(year, 11, d);
+      if (f.getDay() === 0) { sagradaFamilia = f; break; }
+    }
+    if (!sagradaFamilia) sagradaFamilia = new Date(year, 11, 30);
+    if (iso === aISO(sagradaFamilia)) return 'holy-family';
+
+    if (iso === aISO(fechaBautismo(year))) return 'baptism';
+    return null;
+  }
+
+  function tituloDomingo(iso, datosAnio, p) {
+    const fecha = fechaDesdeISO(iso);
+    const temporada = temporadaEnFecha(datosAnio, iso);
+    const sid = temporada ? temporada.id : null;
+    if (sid === 'adviento') {
+      return `${numeroRomano(semanaAdvientoEnFecha(iso))} Domingo de Adviento`;
+    }
+    if (sid === 'cuaresma' || sid === 'semana-santa') {
+      const semana = semanaCuaresmaEnFecha(iso, p);
+      return semana >= 6
+        ? 'Domingo de Ramos de la Pasión del Señor'
+        : `${numeroRomano(semana)} Domingo de Cuaresma`;
+    }
+    if (sid === 'tiempo-pascual') {
+      const semana = semanaPascuaEnFecha(iso, p);
+      return semana === 1
+        ? 'Domingo de Pascua de la Resurrección del Señor'
+        : `${numeroRomano(semana)} Domingo de Pascua`;
+    }
+    if (sid === 'ordinario-1' || sid === 'ordinario-2') {
+      return `${numeroRomano(numeroSemanaOrdinario(iso, fecha.getFullYear()))} Domingo del Tiempo Ordinario`;
+    }
+    const md = mesDia(iso);
+    if (md >= '01-02' && md <= '01-05') return 'II Domingo de Navidad';
+    return 'Domingo de Navidad';
+  }
+
+  function tituloFerial(iso, datosAnio, p) {
+    const fecha = fechaDesdeISO(iso);
+    const temporada = temporadaEnFecha(datosAnio, iso);
+    const sid = temporada ? temporada.id : null;
+    if (sid === 'adviento') {
+      return mesDia(iso) >= '12-17'
+        ? `Feria de Adviento (${fecha.getDate()} de diciembre)`
+        : 'Feria de Adviento';
+    }
+    if (sid === 'cuaresma') return 'Feria de Cuaresma';
+    if (sid === 'semana-santa') {
+      const indice = Math.round((fecha - p.ramos) / 86400000) - 1;
+      return ['Lunes Santo', 'Martes Santo', 'Miércoles Santo'][indice] || 'Feria de Semana Santa';
+    }
+    if (sid === 'tiempo-pascual') {
+      return `${numeroRomano(semanaPascuaEnFecha(iso, p))} Semana de Pascua`;
+    }
+    if (sid === 'ordinario-1' || sid === 'ordinario-2') {
+      return `${numeroRomano(numeroSemanaOrdinario(iso, fecha.getFullYear()))} Semana del Tiempo Ordinario`;
+    }
+    return 'Feria de Navidad';
+  }
+
+  function claveLecturaDomingo(iso, datosAnio, p) {
+    const temporada = temporadaEnFecha(datosAnio, iso);
+    const sid = temporada ? temporada.id : null;
+    const ciclo = cicloDominicalEnFecha(iso).toLowerCase();
+    if (sid === 'adviento') return `advent.week${semanaAdvientoEnFecha(iso)}.1.${ciclo}`;
+    if (sid === 'cuaresma' || sid === 'semana-santa') {
+      const semana = semanaCuaresmaEnFecha(iso, p);
+      return semana >= 6 ? null : `lent.week${semana}.1.${ciclo}`;
+    }
+    if (sid === 'tiempo-pascual') return `easter.week${semanaPascuaEnFecha(iso, p)}.1.${ciclo}`;
+    if (sid === 'ordinario-1' || sid === 'ordinario-2') {
+      return `ordinary.week${numeroSemanaOrdinario(iso, fechaDesdeISO(iso).getFullYear())}.1.${ciclo}`;
+    }
+    return null;
+  }
+
+  function lecturasFerialesDia(iso, datosAnio, datosDiarios, p) {
+    const fecha = fechaDesdeISO(iso);
+    const temporada = temporadaEnFecha(datosAnio, iso);
+    const sid = temporada ? temporada.id : null;
+    const dia = claveDiaFerial(fecha);
+    const feriales = datosDiarios.lecturasFeriales || {};
+
+    if (sid === 'adviento') {
+      const md = mesDia(iso);
+      if (md >= '12-17') return feriales[`adviento.${md}`] || null;
+      return feriales[`advent.week${semanaAdvientoEnFecha(iso)}.${dia}`] || null;
+    }
+    if (sid === 'cuaresma' || sid === 'semana-santa') {
+      if (iso === aISO(p.ceniza)) return feriales['lent.week0.4'] || null;
+      const primera = sumarDias(p.ceniza, 4);
+      if (fecha < primera) return feriales[`lent.week0.${dia}`] || null;
+      return feriales[`lent.week${semanaCuaresmaEnFecha(iso, p)}.${dia}`] || null;
+    }
+    if (sid === 'tiempo-pascual') {
+      return feriales[`easter.week${semanaPascuaEnFecha(iso, p)}.${dia}`] || null;
+    }
+    if (sid === 'ordinario-1' || sid === 'ordinario-2') {
+      const semana = numeroSemanaOrdinario(iso, fecha.getFullYear());
+      const sufijo = cicloFerialEnFecha(iso) === 'II' ? 'even' : 'odd';
+      return feriales[`ordinary.week${semana}.${dia}.${sufijo}`] || null;
+    }
+    if (sid === 'navidad-inicio' || sid === 'navidad-fin') {
+      const md = mesDia(iso);
+      if (datosDiarios.lecturasNavidad[md]) return datosDiarios.lecturasNavidad[md];
+      const epifania = new Date(fecha.getFullYear(), 0, 6);
+      const bautismo = fechaBautismo(fecha.getFullYear());
+      if (fecha > epifania && fecha < bautismo && fecha.getDay() !== 0) {
+        return datosDiarios.lecturasNavidad[`ae-${fecha.getDay()}`] || null;
+      }
+    }
+    return null;
+  }
+
+  function resolverLecturas(iso, celebracion, esDomingo, datosAnio, datosDiarios, p, claveMov) {
+    if (claveMov) {
+      const ciclo = cicloDominicalEnFecha(iso).toLowerCase();
+      const year = fechaDesdeISO(iso).getFullYear();
+      for (const k of [`${claveMov}.${ciclo}`, `${claveMov}.${year}`, claveMov]) {
+        if (datosDiarios.lecturasMovibles[k]) return datosDiarios.lecturasMovibles[k];
+      }
+      return [];
+    }
+
+    const propia = celebracion && celebracion.slug && (celebracion.rango === 'S' || celebracion.rango === 'F')
+      ? (datosDiarios.lecturasPropias || {})[celebracion.slug]
+      : null;
+    if (propia && propia.length) return propia;
+
+    if (esDomingo) {
+      const clave = claveLecturaDomingo(iso, datosAnio, p);
+      if (clave && datosDiarios.lecturasDomingos[clave]) return datosDiarios.lecturasDomingos[clave];
+      const md = mesDia(iso);
+      if (md >= '01-02' && md <= '01-05' && datosDiarios.lecturasNavidad['domingo-2']) {
+        return datosDiarios.lecturasNavidad['domingo-2'];
+      }
+      if (datosDiarios.lecturasNavidad[md]) return datosDiarios.lecturasNavidad[md];
+      return [];
+    }
+
+    return lecturasFerialesDia(iso, datosAnio, datosDiarios, p) || [];
+  }
+
+  /**
+   * Resuelve todo lo que se muestra para un día concreto: tiempo litúrgico,
+   * ciclos, celebración principal, santoral y referencias de lecturas.
+   * `datosAnio` es el objeto de `generar(year)`; `datosDiarios` es
+   * `window.DatosLiturgicos`.
+   */
+  function resolverDia(iso, datosAnio, datosDiarios) {
+    const fecha = fechaDesdeISO(iso);
+    const year = fecha.getFullYear();
+    const datos = datosAnio || generar(year);
+    const p = datosPascua(year);
+    const esDomingo = fecha.getDay() === 0;
+    const temporada = temporadaEnFecha(datos, iso);
+    const claveMov = claveMovible(iso, year, p);
+
+    let celebracion;
+    let santoral = [];
+
+    if (claveMov) {
+      const info = (datosDiarios && datosDiarios.moviblesInfo && datosDiarios.moviblesInfo[claveMov]) || {};
+      celebracion = { nombre: info.n || claveMov, rango: info.r || 'S', slug: null, movible: true, clave: claveMov };
+      // En las memorias móviles (p. ej. la Madre de la Iglesia) sí pueden
+      // aparecer como secundarios los santos fijos del mismo día.
+      if (datosDiarios && !esDomingo && celebracion.rango !== 'S' && celebracion.rango !== 'F') {
+        santoral = fijoDelDia(iso, year, datosDiarios, p);
+      }
+    } else if (datosDiarios) {
+      const fijos = fijoDelDia(iso, year, datosDiarios, p);
+      if (esDomingo) {
+        let elegido = fijos.filter(e => e.rango === 'S')
+          .sort((a, b) => RANGO_VALOR[b.rango] - RANGO_VALOR[a.rango])[0];
+        if (!elegido) {
+          elegido = fijos.find(e => e.rango === 'F' && FESTIVIDADES_SENOR.has(e.slug));
+        }
+        celebracion = elegido
+          ? { ...elegido, movible: false }
+          : { nombre: tituloDomingo(iso, datos, p), rango: 'D', slug: null, movible: false };
+      } else if (fijos.length) {
+        const ordenados = fijos.slice().sort((a, b) => RANGO_VALOR[b.rango] - RANGO_VALOR[a.rango]);
+        celebracion = { ...ordenados[0], movible: false };
+        santoral = ordenados.slice(1);
+      } else {
+        celebracion = { nombre: tituloFerial(iso, datos, p), rango: 'f', slug: null, movible: false };
+      }
+    } else {
+      celebracion = { nombre: esDomingo ? tituloDomingo(iso, datos, p) : tituloFerial(iso, datos, p), rango: esDomingo ? 'D' : 'f', slug: null, movible: false };
+    }
+
+    const lecturas = datosDiarios
+      ? resolverLecturas(iso, celebracion, esDomingo, datos, datosDiarios, p, claveMov)
+      : [];
+
+    return {
+      fechaISO: iso,
+      esDomingo,
+      temporada,
+      ciclo: {
+        liturgico: anioLiturgicoEnFecha(iso),
+        dominical: cicloDominicalEnFecha(iso),
+        ferial: cicloFerialEnFecha(iso)
+      },
+      celebracion: {
+        ...celebracion,
+        rangoNombre: RANGOS[celebracion.rango] || 'Celebración'
+      },
+      santoral,
+      lecturas,
+      claveMovible: claveMov
+    };
+  }
+
   global.Calendario = {
     MESES_ES, MESES_SHORT, WEEKDAYS_ES,
     esBisiesto, sumarDias, formatearFechaES, formatearFechaCompletaES,
     aISO, diaDelAnio, calcularPascua, primerDomingoAdviento, generar,
-    diasDelMes, offsetLunesMes, temporadaEnFecha, hitosEnFecha
+    diasDelMes, offsetLunesMes, temporadaEnFecha, hitosEnFecha,
+    resolverDia, anioLiturgicoEnFecha, cicloDominicalEnFecha,
+    cicloFerialEnFecha, numeroSemanaOrdinario
   };
 })(window);

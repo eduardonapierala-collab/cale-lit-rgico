@@ -9,13 +9,41 @@
   const {
     MESES_ES, MESES_SHORT, formatearFechaES, formatearFechaCompletaES,
     aISO, diaDelAnio, sumarDias, calcularPascua, generar,
-    diasDelMes, offsetLunesMes, temporadaEnFecha, hitosEnFecha
+    diasDelMes, offsetLunesMes, temporadaEnFecha, hitosEnFecha, resolverDia,
+    primerDomingoAdviento
   } = Calendario;
 
   // Azul grisáceo de la rueda: más claro que el #0F172A original, con suficiente
   // contraste para el texto blanco del centro y de las etiquetas de los meses.
   const AZUL_RUEDA = '#334155';
   const AZUL_RUEDA_CLARO = '#475569';
+
+  // Etiquetas del santoral y de las referencias de lecturas del panel mensual.
+  const RANGOS_UI = {
+    S: 'Solemnidad', F: 'Fiesta', M: 'Memoria', m: 'Memoria opcional',
+    c: 'Conmemoración', D: 'Domingo', f: 'Feria', A: 'Día penitencial'
+  };
+  const ETIQUETAS_LECTURA = {
+    p: 'Primera lectura', s: 'Salmo responsorial',
+    sg: 'Segunda lectura', e: 'Evangelio'
+  };
+
+  // Calendario dominical: ciclos trienales y etiquetas de la tabla.
+  const CICLOS_DOMINICALES = {
+    A: { evangelista: 'Mateo', abrev: 'Mt' },
+    B: { evangelista: 'Marcos', abrev: 'Mc' },
+    C: { evangelista: 'Lucas', abrev: 'Lc' }
+  };
+  const ETIQUETAS_DOMINICAL = {
+    p: '1.ª lectura', s: 'Salmo', sg: '2.ª lectura', e: 'Evangelio'
+  };
+  const NOMBRES_GRUPOS_DOMINICALES = {
+    navidad: 'Tiempo de Navidad',
+    'ordinario-1': 'Tiempo Ordinario · Primera parte',
+    'ordinario-2': 'Tiempo Ordinario · Segunda parte',
+    'semana-santa': 'Semana Santa y Triduo Pascual',
+    otro: 'Celebraciones'
+  };
 
   // Paleta de la rueda: versiones más luminosas de los colores litúrgicos para
   // que se distingan con claridad sobre el azul oscuro del gráfico. El resto de
@@ -251,6 +279,12 @@
     currentMonth = new Date().getMonth();
   }
   let diaSeleccionadoMensual = null;
+
+  // Estado del calendario dominical. 'Juan' no es un ciclo trienal: es una
+  // vista filtrada de los domingos con evangelio de Juan.
+  let cicloDominicalVista = null;
+  let ultimoCicloConcreto = null;
+  const cacheDomingosLiturgicos = new Map();
 
   function seleccionarTiempo(tiempo) {
     selectedItemId = tiempo.id;
@@ -937,6 +971,59 @@
       ? hitos.map(h => `${escaparHTML(h.nombre)} (${escaparHTML(h.desplazamiento)})`).join('; ')
       : 'Sin hito especial en esta fecha.';
 
+    let resolucion = null;
+    if (window.DatosLiturgicos) {
+      try {
+        resolucion = resolverDia(diaSeleccionadoMensual, currentData, window.DatosLiturgicos);
+      } catch (err) {
+        console.warn('No se pudo resolver el santoral del día:', err);
+      }
+    }
+
+    const cicloTexto = resolucion
+      ? `Dominical ${resolucion.ciclo.dominical} · Ferial ${resolucion.ciclo.ferial}`
+      : '—';
+
+    const celebracionHTML = resolucion
+      ? `<li><strong>Celebración:</strong> ${escaparHTML(resolucion.celebracion.nombre)}
+           <span class="mensual-rango">${escaparHTML(resolucion.celebracion.rangoNombre)}</span></li>`
+      : '';
+
+    const santoralHTML = resolucion && resolucion.santoral.length
+      ? `<div class="mensual-detalle-bloque">
+           <h3 class="mensual-detalle-subtitulo">Santoral</h3>
+           <ul class="mensual-santoral">
+             ${resolucion.santoral.map(s => `<li>
+               <span>${escaparHTML(s.nombre)}</span>
+               <span class="mensual-rango">${escaparHTML(RANGOS_UI[s.rango] || '')}</span>
+             </li>`).join('')}
+           </ul>
+         </div>`
+      : '';
+
+    const lecturasHTML = resolucion && resolucion.lecturas.length
+      ? `<div class="mensual-detalle-bloque">
+           <h3 class="mensual-detalle-subtitulo">Lecturas</h3>
+           <ul class="mensual-lecturas">
+             ${resolucion.lecturas.map(([tipo, cita], i, arr) => {
+               let etiqueta = ETIQUETAS_LECTURA[tipo] || tipo;
+               if (tipo === 'e') {
+                 const evangelios = arr.filter(l => l[0] === 'e').length;
+                 if (evangelios > 1) {
+                   etiqueta = i === arr.findIndex(l => l[0] === 'e')
+                     ? 'Evangelio (procesión)'
+                     : 'Evangelio de la Pasión';
+                 }
+               }
+               return `<li>
+                 <span class="mensual-lectura-tipo">${escaparHTML(etiqueta)}</span>
+                 <span class="mensual-lectura-cita">${escaparHTML(cita)}</span>
+               </li>`;
+             }).join('')}
+           </ul>
+         </div>`
+      : '';
+
     detalle.innerHTML = `
       <div class="mensual-detalle-cabecera">
         <span class="mensual-detalle-fecha">${formatearFechaCompletaES(fecha)}</span>
@@ -947,10 +1034,14 @@
         </span>` : ''}
       </div>
       <ul class="mensual-detalle-lista">
+        ${celebracionHTML}
+        <li><strong>Ciclo:</strong> ${cicloTexto}</li>
         <li><strong>Color litúrgico:</strong> ${temporada ? escaparHTML(temporada.color_liturgico) : '—'}</li>
         <li><strong>Día del año:</strong> ${diaDelAnio(fecha)} de ${currentData.dias_totales}</li>
         <li><strong>Hitos:</strong> ${hitosTexto}</li>
       </ul>
+      ${santoralHTML}
+      ${lecturasHTML}
       ${temporada && temporada._raw ? `<p class="mensual-detalle-desc">${escaparHTML(temporada._raw.descripcion)}</p>` : ''}`;
   }
 
@@ -1037,6 +1128,247 @@
     }
 
     renderDetalleMensual();
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* 4c. Calendario dominical anual (ciclos A, B, C + Juan)                 */
+  /* ---------------------------------------------------------------------- */
+  function cicloDelAnioLiturgico(anio) {
+    return { 0: 'C', 1: 'A', 2: 'B' }[((anio % 3) + 3) % 3];
+  }
+
+  // Devuelve el año litúrgico más cercano al año seleccionado que pertenece
+  // al ciclo pedido. Así las pestañas A/B/C muestran fechas reales.
+  function anioLiturgicoDeCiclo(base, ciclo) {
+    const objetivo = { A: 1, B: 2, C: 0 }[ciclo];
+    for (const delta of [0, 1, -1, 2, -2]) {
+      const anio = base + delta;
+      if (anio < 1900 || anio > 2100) continue;
+      if (((anio % 3) + 3) % 3 === objetivo) return anio;
+    }
+    return base;
+  }
+
+  function formatearFechaCorta(iso) {
+    const [anio, mes, dia] = iso.split('-').map(Number);
+    return `${dia} ${MESES_SHORT[mes - 1].toLowerCase()} ${anio}`;
+  }
+
+  // Enumera los domingos del año litúrgico: desde el primer domingo de
+  // Adviento (año litúrgico - 1) hasta Jesucristo Rey del Universo.
+  function domingosDelAnioLiturgico(anioLit) {
+    if (cacheDomingosLiturgicos.has(anioLit)) {
+      return cacheDomingosLiturgicos.get(anioLit);
+    }
+
+    const datosPorAnio = new Map();
+    const datosDe = anio => {
+      if (!datosPorAnio.has(anio)) {
+        datosPorAnio.set(anio, anio === currentYear && currentData ? currentData : generar(anio));
+      }
+      return datosPorAnio.get(anio);
+    };
+
+    const domingos = [];
+    let iso = aISO(primerDomingoAdviento(anioLit - 1));
+    const fin = aISO(sumarDias(primerDomingoAdviento(anioLit), -7));
+
+    while (iso <= fin) {
+      const anioCivil = Number(iso.slice(0, 4));
+      const resolucion = resolverDia(iso, datosDe(anioCivil), window.DatosLiturgicos);
+      domingos.push({ iso, ...resolucion });
+      iso = aISO(sumarDias(new Date(`${iso}T00:00:00`), 7));
+    }
+
+    cacheDomingosLiturgicos.set(anioLit, domingos);
+    return domingos;
+  }
+
+  function claveGrupoDominical(resolucion) {
+    const id = resolucion.temporada ? resolucion.temporada.id : 'otro';
+    return id === 'navidad-inicio' || id === 'navidad-fin' ? 'navidad' : id;
+  }
+
+  function nombreGrupoDominical(clave, temporada) {
+    if (NOMBRES_GRUPOS_DOMINICALES[clave]) return NOMBRES_GRUPOS_DOMINICALES[clave];
+    return temporada ? temporada.nombre : 'Celebraciones';
+  }
+
+  function agruparDomingos(domingos) {
+    const grupos = [];
+    domingos.forEach(domingo => {
+      const clave = claveGrupoDominical(domingo);
+      let grupo = grupos.find(g => g.clave === clave);
+      if (!grupo) {
+        grupo = {
+          clave,
+          nombre: nombreGrupoDominical(clave, domingo.temporada),
+          color: domingo.temporada && domingo.temporada.color_hex
+            ? domingo.temporada.color_hex
+            : '#94a3b8',
+          domingos: []
+        };
+        grupos.push(grupo);
+      }
+      grupo.domingos.push(domingo);
+    });
+    return grupos;
+  }
+
+  function lecturasDelDomingo(domingo) {
+    const lecturas = { p: '', s: '', sg: '', e: '' };
+    (domingo.lecturas || []).forEach(([tipo, cita]) => {
+      if (tipo in lecturas) lecturas[tipo] = cita;
+    });
+    return lecturas;
+  }
+
+  function renderResumenDominical(anioLit, ciclo, domingos, esJuan) {
+    const contenedor = document.getElementById('dominical-resumen');
+    if (!contenedor) return;
+
+    const info = CICLOS_DOMINICALES[ciclo];
+    const inicio = aISO(primerDomingoAdviento(anioLit - 1));
+    const fin = aISO(sumarDias(primerDomingoAdviento(anioLit), -7));
+    const chips = [];
+
+    if (esJuan) {
+      chips.push('<span class="dominical-chip"><strong>Evangelio de Juan</strong></span>');
+      chips.push(`<span class="dominical-chip">Ciclo ${ciclo} · ${info.evangelista} (${anioLit})</span>`);
+    } else {
+      chips.push(`<span class="dominical-chip"><strong>Año litúrgico ${anioLit}</strong></span>`);
+      chips.push(`<span class="dominical-chip">Ciclo ${ciclo} · ${info.evangelista}</span>`);
+    }
+
+    chips.push(`<span class="dominical-chip">${formatearFechaCorta(inicio)} – ${formatearFechaCorta(fin)}</span>`);
+    chips.push(`<span class="dominical-chip">${domingos.length} domingo${domingos.length === 1 ? '' : 's'}</span>`);
+
+    const cicloActual = cicloDelAnioLiturgico(currentYear);
+    const esCicloActual = ciclo === cicloActual
+      && anioLit === anioLiturgicoDeCiclo(currentYear, cicloActual);
+    if (esCicloActual) {
+      chips.push(`<span class="dominical-chip es-destacado">Ciclo actual · ${currentYear}</span>`);
+    } else {
+      chips.push(`<span class="dominical-chip">Año ${currentYear}: ciclo ${cicloActual}</span>`);
+    }
+
+    const nota = esJuan
+      ? `El evangelio de Juan no forma un ciclo anual propio: esta vista reúne los domingos del ciclo ${ciclo} (${anioLit}) en los que se proclama.`
+      : `Vista completa del año litúrgico ${anioLit}, desde el primer domingo de Adviento hasta Jesucristo Rey del Universo. Las fechas corresponden al ciclo ${ciclo}.`;
+
+    contenedor.innerHTML = `
+      <div class="dominical-chips">${chips.join('')}</div>
+      <p class="dominical-nota">${escaparHTML(nota)}</p>`;
+  }
+
+  function renderTablaDominical(domingos) {
+    const contenedor = document.getElementById('dominical-lista');
+    if (!contenedor) return;
+
+    if (!domingos.length) {
+      contenedor.innerHTML = '<p class="dominical-vacio">No hay domingos que mostrar en este ciclo.</p>';
+      return;
+    }
+
+    const hoy = aISO(new Date());
+    const grupos = agruparDomingos(domingos);
+
+    const filas = grupos.map(grupo => {
+      const filasGrupo = grupo.domingos.map(domingo => {
+        const lecturas = lecturasDelDomingo(domingo);
+        const [anio, mes, dia] = domingo.iso.split('-').map(Number);
+        const rango = domingo.celebracion && domingo.celebracion.rango !== 'D'
+          ? `<span class="dominical-rango">${escaparHTML(domingo.celebracion.rangoNombre || '')}</span>`
+          : '';
+        const esHoy = domingo.iso === hoy;
+
+        const celdas = ['p', 's', 'sg', 'e'].map(tipo => {
+          const clase = tipo === 'e' ? ' class="dominical-evangelio"' : '';
+          return `<td data-label="${ETIQUETAS_DOMINICAL[tipo]}"${clase}><span class="dominical-ref">${escaparHTML(lecturas[tipo] || '—')}</span></td>`;
+        }).join('');
+
+        return `<tr class="dominical-fila${esHoy ? ' es-hoy' : ''}" data-fecha="${domingo.iso}">
+          <td data-label="Fecha"><time class="dominical-fecha" datetime="${domingo.iso}">${dia} ${MESES_SHORT[mes - 1].toLowerCase()} <span class="dominical-anio">${anio}</span></time></td>
+          <td data-label="Domingo"><span class="dominical-nombre">${escaparHTML(domingo.celebracion.nombre)}${rango}</span></td>
+          ${celdas}
+        </tr>`;
+      }).join('');
+
+      return `<tr class="dominical-grupo">
+        <th colspan="6" scope="rowgroup">
+          <span class="dominical-color" style="background:${grupo.color}"></span>${escaparHTML(grupo.nombre)}
+          <span class="dominical-grupo-cuenta">${grupo.domingos.length} domingo${grupo.domingos.length === 1 ? '' : 's'}</span>
+        </th>
+      </tr>${filasGrupo}`;
+    }).join('');
+
+    contenedor.innerHTML = `
+      <div class="dominical-tabla-envoltura">
+        <table class="dominical-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Domingo / celebración</th>
+              <th scope="col">1.ª lectura</th>
+              <th scope="col">Salmo</th>
+              <th scope="col">2.ª lectura</th>
+              <th scope="col">Evangelio</th>
+            </tr>
+          </thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function actualizarTabsDominicales(cicloActual) {
+    document.querySelectorAll('.dominical-tab').forEach(btn => {
+      const ciclo = btn.dataset.ciclo;
+      const activo = ciclo === cicloDominicalVista;
+      btn.classList.toggle('is-active', activo);
+      btn.setAttribute('aria-selected', activo ? 'true' : 'false');
+      btn.tabIndex = activo ? 0 : -1;
+
+      if (ciclo !== 'Juan') {
+        btn.classList.toggle('es-ciclo-actual', ciclo === cicloActual);
+        const detalle = btn.querySelector('.dominical-tab-detalle');
+        if (detalle) detalle.textContent = String(anioLiturgicoDeCiclo(currentYear, ciclo));
+      }
+    });
+  }
+
+  function renderCalendarioDominical() {
+    const tabs = document.getElementById('dominical-tabs');
+    if (!tabs) return;
+
+    const cicloActual = cicloDelAnioLiturgico(currentYear);
+    if (!cicloDominicalVista) cicloDominicalVista = cicloActual;
+    if (!ultimoCicloConcreto) ultimoCicloConcreto = cicloActual;
+    actualizarTabsDominicales(cicloActual);
+
+    const esJuan = cicloDominicalVista === 'Juan';
+    const cicloBase = esJuan ? ultimoCicloConcreto : cicloDominicalVista;
+    const anioLit = anioLiturgicoDeCiclo(currentYear, cicloBase);
+
+    let domingos = domingosDelAnioLiturgico(anioLit);
+    if (esJuan) {
+      domingos = domingos.filter(domingo => {
+        const evangelio = (domingo.lecturas || []).find(l => l[0] === 'e');
+        return Boolean(evangelio && /^Jn\b/.test(evangelio[1]));
+      });
+    }
+
+    renderResumenDominical(anioLit, cicloBase, domingos, esJuan);
+    renderTablaDominical(domingos);
+
+    const panel = document.getElementById('dominical-panel');
+    if (panel) panel.setAttribute('aria-labelledby', `tab-ciclo-${cicloDominicalVista.toLowerCase()}`);
+  }
+
+  function seleccionarCicloDominical(ciclo) {
+    if (!['A', 'B', 'C', 'Juan'].includes(ciclo)) return;
+    if (ciclo !== 'Juan') ultimoCicloConcreto = ciclo;
+    cicloDominicalVista = ciclo;
+    renderCalendarioDominical();
   }
 
   function cambiarMes(delta) {
@@ -1267,15 +1599,11 @@
     }
 
     document.getElementById('input-year').value = currentYear;
-    document.getElementById('year-slider').value = currentYear;
     document.getElementById('table-year-label').textContent = currentYear;
     document.querySelectorAll('.tab-year-span').forEach(el => el.textContent = currentYear);
 
     document.querySelectorAll('.quick-year-btn').forEach(btn => {
-      const y = Number(btn.dataset.year);
-      btn.className = y === currentYear
-        ? 'quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-deep-700 text-amber-300 border border-amber-400/40 font-semibold transition'
-        : 'quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition';
+      btn.classList.toggle('is-active', Number(btn.dataset.year) === currentYear);
     });
 
     updateKPIs(currentData);
@@ -1290,6 +1618,13 @@
       diaSeleccionadoMensual = null;
     }
     renderCalendarioMensual(currentData);
+
+    // El calendario dominical sigue el ciclo del año seleccionado al cambiar
+    // de año; dentro de un mismo año, las pestañas permiten comparar ciclos.
+    cicloDominicalVista = cicloDelAnioLiturgico(currentYear);
+    ultimoCicloConcreto = cicloDominicalVista;
+    renderCalendarioDominical();
+
     actualizarBotonAnioActual();
 
     const hito = currentData.hitos.find(h => h.id === selectedItemId);
@@ -1330,7 +1665,6 @@
     });
     window.addEventListener('mousedown', () => document.body.classList.remove('teclado'));
 
-    document.getElementById('year-slider').addEventListener('input', e => setYear(e.target.value));
     document.getElementById('input-year').addEventListener('change', e => setYear(e.target.value));
     document.getElementById('btn-prev-year').addEventListener('click', () => setYear(currentYear - 1));
     document.getElementById('btn-next-year').addEventListener('click', () => setYear(currentYear + 1));
@@ -1350,6 +1684,30 @@
 
     const btnMesHoy = document.getElementById('btn-mes-hoy');
     if (btnMesHoy) btnMesHoy.addEventListener('click', irAlMesActual);
+
+    const tabsDominicales = document.getElementById('dominical-tabs');
+    if (tabsDominicales) {
+      tabsDominicales.querySelectorAll('.dominical-tab').forEach(btn => {
+        btn.addEventListener('click', () => seleccionarCicloDominical(btn.dataset.ciclo));
+      });
+
+      tabsDominicales.addEventListener('keydown', event => {
+        const tabs = Array.from(tabsDominicales.querySelectorAll('.dominical-tab'));
+        const indice = tabs.indexOf(document.activeElement);
+        if (indice < 0) return;
+
+        let destino = null;
+        if (event.key === 'ArrowRight') destino = (indice + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') destino = (indice - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') destino = 0;
+        else if (event.key === 'End') destino = tabs.length - 1;
+        if (destino === null) return;
+
+        event.preventDefault();
+        tabs[destino].focus();
+        seleccionarCicloDominical(tabs[destino].dataset.ciclo);
+      });
+    }
 
     document.querySelectorAll('.didactic-tab').forEach(tabBtn => {
       tabBtn.addEventListener('click', () => {
