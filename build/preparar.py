@@ -20,6 +20,8 @@ head_local = """
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/mensual.css" />
+  <link rel="stylesheet" href="css/dominical.css" />
+  <link rel="stylesheet" href="css/cabecera.css" />
 """
 html = html[:fin_title] + head_local + html[fin_head:]
 
@@ -31,6 +33,7 @@ scripts_locales = """  <!-- Dependencias y lógica, todas dentro de la carpeta d
   <script src="js/d3.v7.min.js"></script>
   <script src="js/gsap.min.js"></script>
   <script src="js/calendario.js"></script>
+  <script src="js/datos-diarios.js"></script>
   <script src="js/app.js"></script>"""
 html = html[:inicio_script] + scripts_locales + html[fin_script:]
 
@@ -76,10 +79,13 @@ html = html.replace(
     1,
 )
 
-# Botón para volver al año civil actual desde cualquier año del rango.
+# Selector rápido de años: dejar solo 2025, 2026, 2027 y el botón de año actual.
+ancla_2024 = '<button data-year="2024" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2024</button>\n            '
+html = html.replace(ancla_2024, '', 1)
+
+# Sustituir el atajo 2030 por el botón que vuelve al año civil actual.
 ancla_2030 = '<button data-year="2030" class="quick-year-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-deep-700 text-slate-200 transition">2030</button>'
-boton_anio_actual = ancla_2030 + '''
-            <button id="btn-anio-actual" type="button" title="Volver al año actual" class="btn-anio-actual">
+boton_anio_actual = '''<button id="btn-anio-actual" type="button" title="Volver al año actual" class="btn-anio-actual">
               <span aria-hidden="true">↺</span><span>Año actual</span>
             </button>'''
 html = html.replace(ancla_2030, boton_anio_actual, 1)
@@ -87,7 +93,7 @@ html = html.replace(ancla_2030, boton_anio_actual, 1)
 # Botón para activar/desactivar los sonidos sintéticos de la rueda.
 ancla_rueda = '        <!-- SVG Container -->\n        <div id="wheel-chart-container"'
 boton_sonido = '''        <div class="flex justify-end -mt-2 mb-1">
-          <button id="btn-sonido" type="button" aria-pressed="true" title="Activar o desactivar los sonidos de la rueda" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold transition">
+          <button id="btn-sonido" type="button" aria-pressed="true" title="Activar o desactivar los sonidos de la rueda" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 font-semibold text-[10px] transition" style="line-height: 1">
             <span id="icono-sonido" aria-hidden="true">🔊</span><span id="texto-sonido">Sonido</span>
           </button>
         </div>
@@ -160,7 +166,206 @@ seccion_mensual = '''    <!-- CALENDARIO MENSUAL -->
     </section>
 
 '''
-html = html.replace("  </main>", seccion_mensual + "  </main>", 1)
+
+# Calendario dominical anual: año litúrgico completo por ciclos A/B/C + Juan.
+seccion_dominical = '''    <!-- CALENDARIO DOMINICAL ANUAL -->
+    <section id="calendario-dominical" aria-label="Calendario dominical anual" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 mt-6">
+      <div class="dominical-cabecera">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-deep-900">Calendario dominical</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Domingos del año litúrgico con sus referencias de lecturas. Cambia entre los ciclos
+            <strong class="text-deep-700">A</strong>, <strong class="text-deep-700">B</strong>,
+            <strong class="text-deep-700">C</strong> o consulta los domingos del evangelio de Juan.
+          </p>
+        </div>
+        <div id="dominical-tabs" class="dominical-tabs" role="tablist" aria-label="Ciclo dominical">
+          <button type="button" id="tab-ciclo-a" class="dominical-tab is-active" data-ciclo="A" role="tab" aria-selected="true" aria-controls="dominical-panel">
+            <span class="dominical-tab-sigla">A</span><span class="dominical-tab-detalle">2026</span>
+          </button>
+          <button type="button" id="tab-ciclo-b" class="dominical-tab" data-ciclo="B" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
+            <span class="dominical-tab-sigla">B</span><span class="dominical-tab-detalle">2027</span>
+          </button>
+          <button type="button" id="tab-ciclo-c" class="dominical-tab" data-ciclo="C" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
+            <span class="dominical-tab-sigla">C</span><span class="dominical-tab-detalle">2025</span>
+          </button>
+          <button type="button" id="tab-ciclo-juan" class="dominical-tab" data-ciclo="Juan" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
+            <span class="dominical-tab-sigla">Juan</span><span class="dominical-tab-detalle">Jn</span>
+          </button>
+        </div>
+      </div>
+      <div id="dominical-resumen" class="dominical-resumen" aria-live="polite"></div>
+      <div id="dominical-panel" class="dominical-panel" role="tabpanel" aria-labelledby="tab-ciclo-a">
+        <div id="dominical-lista" class="dominical-lista"></div>
+      </div>
+    </section>
+
+'''
+html = html.replace("  </main>", seccion_mensual + seccion_dominical + "  </main>", 1)
+
+# 7. Reordenar: la tira del mes sinódico baja justo antes del ciclo metónico.
+inicio_sinodica = html.index("    <!-- SYNODIC LUNAR PROGRESSION STRIP")
+fin_sinodica = html.index("    </section>\n\n", inicio_sinodica) + len("    </section>\n\n")
+bloque_sinodica = html[inicio_sinodica:fin_sinodica]
+html = html[:inicio_sinodica] + html[fin_sinodica:]
+
+marcador_metonico = "    <!-- SECONDARY VISUALIZATION: 19-YEAR METONIC CYCLE & LUNISOLAR DRIFT -->"
+html = html.replace(marcador_metonico, bloque_sinodica + marcador_metonico, 1)
+
+# 8. Mover la ayuda de la rueda al pie de la tarjeta, muy pequeña y tenue.
+ayuda_rueda = '<p class="text-xs sm:text-sm text-slate-600">Haz clic o pasa el cursor sobre cualquier tiempo litúrgico o icono lunar en la órbita interna.</p>'
+html = html.replace("            " + ayuda_rueda + "\n", "", 1)
+
+pie_leyenda = (
+    '          <span class="font-mono text-xs text-slate-500">'
+    'Anillo ext: Solar · Medio: Tiempos · Órbita: Lunas</span>\n'
+    '        </div>\n'
+    '      </div>'
+)
+pie_leyenda_nuevo = (
+    '          <span class="font-mono text-xs text-slate-500">'
+    'Anillo ext: Solar · Medio: Tiempos · Órbita: Lunas</span>\n'
+    '        </div>\n'
+    '        <p class="mt-2 text-[10px] leading-snug text-slate-400 text-right">'
+    'Haz clic o pasa el cursor sobre cualquier tiempo litúrgico o icono lunar en la órbita interna.</p>\n'
+    '      </div>'
+)
+html = html.replace(pie_leyenda, pie_leyenda_nuevo, 1)
+
+# 9. Subir el título, la leyenda y el botón de sonido de la rueda a una fila
+#    propia sobre las dos columnas. Así la tarjeta de la rueda y el panel de
+#    detalle comienzan exactamente a la misma altura.
+inicio_cab = html.index(
+    '        <div class="flex flex-col sm:flex-row sm:items-center '
+    'justify-between gap-2 pb-4 border-b border-slate-100">'
+)
+fin_cab = html.index('\n        </div>\n', inicio_cab) + len('\n        </div>\n')
+bloque_cab = html[inicio_cab:fin_cab]
+
+h2_rueda = bloque_cab[bloque_cab.index('<h2'):bloque_cab.index('</h2>') + len('</h2>')]
+h2_rueda = h2_rueda.replace(
+    'class="text-lg sm:text-xl font-bold text-deep-900"',
+    'class="text-2xl font-bold tracking-tight text-deep-900" style="font-weight: 900"',
+    1,
+)
+inicio_leyenda = bloque_cab.index(
+    '<div class="flex flex-wrap items-center gap-2 text-xs font-medium">'
+)
+fin_leyenda = bloque_cab.index('</div>', inicio_leyenda) + len('</div>')
+leyenda_rueda = bloque_cab[inicio_leyenda:fin_leyenda]
+
+inicio_sonido = html.index('        <div class="flex justify-end -mt-2 mb-1">')
+fin_sonido = html.index('\n        </div>\n', inicio_sonido) + len('\n        </div>\n')
+bloque_sonido = html[inicio_sonido:fin_sonido]
+boton_sonido = bloque_sonido[bloque_sonido.index('<button'):bloque_sonido.index('</button>') + len('</button>')]
+
+# Quitar la cabecera y el botón de dentro de la tarjeta de la rueda.
+html = html[:inicio_cab] + html[fin_cab:]
+inicio_sonido = html.index('        <div class="flex justify-end -mt-2 mb-1">')
+fin_sonido = html.index('\n        </div>\n', inicio_sonido) + len('\n        </div>\n')
+html = html[:inicio_sonido] + html[fin_sonido:]
+
+# La rueda ya no necesita margen superior: queda pegada al borde de su tarjeta.
+html = html.replace(
+    'class="svg-container my-3 max-w-[590px] mx-auto"',
+    'class="svg-container mb-3 max-w-[590px] mx-auto"',
+    1,
+)
+
+cabecera_rueda = (
+    '      <!-- Encabezado de la rueda: título, leyenda y sonido -->\n'
+    '      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3" '
+    'style="grid-column: 1 / -1">\n'
+    '        <div>\n'
+    '          ' + h2_rueda + '\n'
+    '        </div>\n'
+    '        <div class="flex flex-wrap items-center gap-2">\n'
+    '          ' + leyenda_rueda + '\n'
+    '          ' + boton_sonido + '\n'
+    '        </div>\n'
+    '      </div>\n\n'
+)
+ancla_seccion_rueda = (
+    '    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">\n'
+)
+html = html.replace(ancla_seccion_rueda, ancla_seccion_rueda + cabecera_rueda, 1)
+
+# 10. Añadir un pequeño símbolo visual al panel de detalle, junto a la
+#     información del tiempo litúrgico o hito seleccionado.
+fila_detalle = '''          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="detail-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              Solemnidad Central · Blanco / Dorado
+            </span>
+            <span id="detail-offset" class="font-mono text-xs text-slate-300">Pascua +0 días</span>
+          </div>'''
+fila_detalle_nueva = '''          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="min-w-0">
+              <span id="detail-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                Solemnidad Central · Blanco / Dorado
+              </span>
+              <div id="detail-offset" class="font-mono text-xs text-slate-300" style="margin-top: 6px">Pascua +0 días</div>
+            </div>
+            <div id="detail-image-slot" class="flex items-center justify-center shrink-0" style="width: 80px; height: 80px">
+              <img id="detail-image" src="img/blancos/pascua.svg" alt="Símbolo del Domingo de Pascua" style="display: block; width: 100%; height: 100%; object-fit: contain">
+            </div>
+          </div>'''
+html = html.replace(fila_detalle, fila_detalle_nueva, 1)
+
+# 11. Cabecera compacta y minimalista: una sola fila, sin etiqueta "Año Civil",
+#     sin deslizador y con controles reducidos. Se reemplaza el bloque completo
+#     para no depender de las clases originales de Tailwind.
+inicio_cabecera = html.index("  <!-- HEADER & CONTROL BAR -->")
+fin_cabecera = html.index("  </header>", inicio_cabecera) + len("  </header>")
+cabecera_compacta = '''  <!-- HEADER & CONTROL BAR -->
+  <header class="cabecera-app text-white sticky top-0 z-40">
+    <div class="cabecera-barra max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Marca -->
+        <div class="flex items-center gap-2 min-w-0">
+          <img id="logo-cabecera" src="logo.svg" alt="Logotipo del Calendario Litúrgico" class="cabecera-logo object-contain shrink-0" />
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">Calendario Litúrgico Católico</h1>
+            <p class="cabecera-subtitulo font-mono uppercase leading-tight">Infografía astronómica &amp; litúrgica</p>
+          </div>
+        </div>
+
+        <!-- Selector de año compacto -->
+        <div class="cabecera-controles flex items-center gap-1" role="group" aria-label="Selector de año">
+          <button id="btn-prev-year" type="button" aria-label="Año anterior" title="Año anterior" class="cabecera-nav">−</button>
+          <input id="input-year" type="number" min="1900" max="2100" value="2026" inputmode="numeric" aria-label="Año civil" class="cabecera-input" />
+          <button id="btn-next-year" type="button" aria-label="Año siguiente" title="Año siguiente" class="cabecera-nav">+</button>
+          <span class="cabecera-sep" aria-hidden="true"></span>
+          <button data-year="2025" type="button" class="quick-year-btn">2025</button>
+          <button data-year="2026" type="button" class="quick-year-btn is-active">2026</button>
+          <button data-year="2027" type="button" class="quick-year-btn">2027</button>
+          <button id="btn-anio-actual" type="button" title="Volver al año actual" class="btn-anio-actual">
+            <span aria-hidden="true">↺</span><span class="cabecera-anio-actual-texto">Año actual</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>'''
+html = html[:inicio_cabecera] + cabecera_compacta + html[fin_cabecera:]
+
+# 12. Fondo ligeramente más oscuro para los cuatro recuadros KPI de la primera
+#     fila y para la tarjeta de la rueda litúrgica. El resto de tarjetas blancas
+#     (panel de detalle, tabla metónica, calendario mensual) se mantiene igual.
+html = html.replace(
+    '<div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">',
+    '<div class="bg-slate-100 rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">',
+)
+html = html.replace(
+    '<div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">',
+    '<div class="lg:col-span-7 bg-slate-100 rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">',
+    1,
+)
+# El separador del pie de la rueda necesita un tono algo más marcado sobre el
+# nuevo fondo gris; si no, se confunde con él.
+html = html.replace(
+    '<div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">',
+    '<div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">',
+    1,
+)
 
 DESTINO.write_text(html, encoding="utf-8")
 print(f"Generado {DESTINO.relative_to(RAIZ)} ({len(html):,} caracteres)")
