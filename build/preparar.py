@@ -19,8 +19,7 @@ head_local = """
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/app.css" />
-  <link rel="stylesheet" href="css/mensual.css" />
-  <link rel="stylesheet" href="css/dominical.css" />
+  <link rel="stylesheet" href="css/kpi.css" />
   <link rel="stylesheet" href="css/cabecera.css" />
 """
 html = html[:fin_title] + head_local + html[fin_head:]
@@ -127,81 +126,6 @@ html = re.sub(
     html,
     count=1,
 )
-
-# Calendario mensual al final del contenido principal.
-seccion_mensual = '''    <!-- CALENDARIO MENSUAL -->
-    <section id="calendario-mensual" aria-label="Calendario mensual litúrgico" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h2 class="text-lg sm:text-xl font-bold text-deep-900">Calendario mensual</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-1">
-            Vista diaria de los tiempos litúrgicos y los hitos de
-            <span id="mensual-anio" class="font-mono font-semibold text-deep-700">2026</span>.
-            Haz clic en un día para ver su detalle.
-          </p>
-        </div>
-        <div class="mensual-controles">
-          <button id="btn-mes-anterior" type="button" aria-label="Mes anterior" title="Mes anterior" class="mensual-nav">←</button>
-          <div class="mensual-mes-actual">
-            <div id="mensual-mes" class="mensual-mes-nombre">Diciembre</div>
-            <div id="mensual-anio-control" class="mensual-mes-anio">2026</div>
-          </div>
-          <button id="btn-mes-siguiente" type="button" aria-label="Mes siguiente" title="Mes siguiente" class="mensual-nav">→</button>
-          <button id="btn-mes-hoy" type="button" class="mensual-hoy" title="Ir al mes actual">Hoy</button>
-        </div>
-      </div>
-
-      <div id="mensual-leyenda" class="mensual-leyenda" aria-label="Colores litúrgicos del año"></div>
-
-      <div class="mensual-tabla">
-        <div class="mensual-semana" aria-hidden="true">
-          <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
-        </div>
-        <div id="mensual-grid" class="mensual-grid" aria-label="Días del mes"></div>
-      </div>
-
-      <div id="mensual-detalle" class="mensual-detalle" aria-live="polite">
-        <p class="mensual-detalle-vacio">Selecciona un día del calendario para ver su tiempo litúrgico y sus hitos.</p>
-      </div>
-    </section>
-
-'''
-
-# Calendario dominical anual: año litúrgico completo por ciclos A/B/C + Juan.
-seccion_dominical = '''    <!-- CALENDARIO DOMINICAL ANUAL -->
-    <section id="calendario-dominical" aria-label="Calendario dominical anual" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 mt-6">
-      <div class="dominical-cabecera">
-        <div>
-          <h2 class="text-lg sm:text-xl font-bold text-deep-900">Calendario dominical</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-1">
-            Domingos del año litúrgico con sus referencias de lecturas. Cambia entre los ciclos
-            <strong class="text-deep-700">A</strong>, <strong class="text-deep-700">B</strong>,
-            <strong class="text-deep-700">C</strong> o consulta los domingos del evangelio de Juan.
-          </p>
-        </div>
-        <div id="dominical-tabs" class="dominical-tabs" role="tablist" aria-label="Ciclo dominical">
-          <button type="button" id="tab-ciclo-a" class="dominical-tab is-active" data-ciclo="A" role="tab" aria-selected="true" aria-controls="dominical-panel">
-            <span class="dominical-tab-sigla">A</span><span class="dominical-tab-detalle">2026</span>
-          </button>
-          <button type="button" id="tab-ciclo-b" class="dominical-tab" data-ciclo="B" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
-            <span class="dominical-tab-sigla">B</span><span class="dominical-tab-detalle">2027</span>
-          </button>
-          <button type="button" id="tab-ciclo-c" class="dominical-tab" data-ciclo="C" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
-            <span class="dominical-tab-sigla">C</span><span class="dominical-tab-detalle">2025</span>
-          </button>
-          <button type="button" id="tab-ciclo-juan" class="dominical-tab" data-ciclo="Juan" role="tab" aria-selected="false" aria-controls="dominical-panel" tabindex="-1">
-            <span class="dominical-tab-sigla">Juan</span><span class="dominical-tab-detalle">Jn</span>
-          </button>
-        </div>
-      </div>
-      <div id="dominical-resumen" class="dominical-resumen" aria-live="polite"></div>
-      <div id="dominical-panel" class="dominical-panel" role="tabpanel" aria-labelledby="tab-ciclo-a">
-        <div id="dominical-lista" class="dominical-lista"></div>
-      </div>
-    </section>
-
-'''
-html = html.replace("  </main>", seccion_mensual + seccion_dominical + "  </main>", 1)
 
 # 7. Reordenar: la tira del mes sinódico baja justo antes del ciclo metónico.
 inicio_sinodica = html.index("    <!-- SYNODIC LUNAR PROGRESSION STRIP")
@@ -350,6 +274,11 @@ html = html[:inicio_cabecera] + cabecera_compacta + html[fin_cabecera:]
 # 12. Fondo ligeramente más oscuro para los cuatro recuadros KPI de la primera
 #     fila y para la tarjeta de la rueda litúrgica. El resto de tarjetas blancas
 #     (panel de detalle, tabla metónica, calendario mensual) se mantiene igual.
+html = html.replace(
+    '<section aria-label="Indicadores astronómicos y litúrgicos clave" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">',
+    '<section aria-label="Indicadores astronómicos y litúrgicos clave" class="kpi-resumen grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">',
+    1,
+)
 html = html.replace(
     '<div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">',
     '<div class="bg-slate-100 rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">',
