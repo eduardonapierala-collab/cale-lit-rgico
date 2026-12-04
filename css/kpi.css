@@ -1,0 +1,26 @@
+/* ==========================================================================
+   Tarjetas KPI de la fila superior
+   Texto ligeramente más pequeño para que las cifras y las etiquetas respiren
+   sin perder legibilidad.
+   ========================================================================== */
+
+.kpi-resumen .text-2xl {
+  font-size: 1.18rem;
+  line-height: 1.55rem;
+}
+
+.kpi-resumen .text-xs {
+  font-size: 0.66rem;
+  line-height: 0.95rem;
+}
+
+@media (max-width: 480px) {
+  .kpi-resumen .text-2xl {
+    font-size: 1.1rem;
+    line-height: 1.45rem;
+  }
+
+  .kpi-resumen .text-xs {
+    font-size: 0.64rem;
+  }
+}
