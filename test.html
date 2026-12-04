@@ -20,7 +20,7 @@
 </head>
 <body>
   <h1>Pruebas del motor de cómputo</h1>
-  <p>Abra este archivo con doble clic. Comprueba las fechas conocidas, el cálculo del día del año (corregido para el horario de verano) y las utilidades del calendario mensual.</p>
+  <p>Abra este archivo con doble clic. Comprueba las fechas conocidas, el cálculo del día del año (corregido para el horario de verano) y las utilidades de cálculo del calendario.</p>
   <div id="resumen">Ejecutando…</div>
   <table>
     <thead><tr><th>Prueba</th><th>Resultado</th><th>Detalle</th></tr></thead>
@@ -72,7 +72,7 @@
           `${datos.hitos.length}/${datos.tiempos_liturgicos.length}`, '12/8');
       });
 
-      // Calendario mensual: días, alineación con la semana que empieza en lunes,
+      // Utilidades de calendario: días del mes, alineación con la semana que
       // tiempo litúrgico y hitos de una fecha concreta.
       comprobar('Días de febrero de 2024', Calendario.diasDelMes(2024, 1), 29);
       comprobar('Días de febrero de 2026', Calendario.diasDelMes(2026, 1), 28);

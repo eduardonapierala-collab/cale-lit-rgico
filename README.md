@@ -15,31 +15,22 @@ que se ha dejado intacta como referencia.
    desde cualquier año.
 3. Haz clic en un tiempo litúrgico, en un hito de la rueda o en una fila de la tabla
    para ver su detalle. También puedes usar `Tab` + `Intro`/`Espacio`.
-4. El **Calendario mensual** muestra cada día con su color litúrgico y sus hitos.
-   Navega con `←`/`→`, vuelve al mes de hoy con **Hoy** y haz clic en un día
-   para ver su detalle: celebración principal, santoral, ciclo litúrgico y
-   **referencias** de las lecturas (sin texto bíblico).
-5. Justo debajo, el **Calendario dominical** reúne los domingos del año
-   litúrgico con las referencias de sus lecturas. Las pestañas **A**, **B** y
-   **C** muestran un año litúrgico completo del ciclo correspondiente; **Juan**
-   filtra los domingos en los que el evangelio es de Juan.
-6. En la pestaña **3. Datos Estructurados JSON** puedes copiar el JSON o descargarlo
+4. En la pestaña **3. Datos Estructurados JSON** puedes copiar el JSON o descargarlo
    junto con un CSV de los hitos.
 
-El año, el mes del calendario y el elemento seleccionado se recuerdan en
+El año y el elemento seleccionado se recuerdan en
 `localStorage` cuando el navegador lo permite.
 
 ## Logotipo
 
 La cabecera muestra `logo.svg` (200×325) **directamente a la izquierda del
-título**, **sin cajetín ni borde**. Se muestra a 84 px de alto (≈52 px de ancho),
-conservando la proporción para no deformar la imagen, con 20 px adicionales de
-separación respecto al bloque de título.
+título**, **sin cajetín ni borde**. Se muestra a 76 px de alto (≈47 px de ancho),
+conservando la proporción para no deformar la imagen. En pantallas de hasta
+480 px de ancho baja a 54 px de alto.
 
 Para cambiarlo, sustituye `logo.svg` por tu imagen. Si quieres otro tamaño, edita
-el `style` de `#logo-cabecera` en `build/preparar.py` y ejecuta
-`python build\preparar.py`. Los cambios directos en `index.html` se
-sobrescribirían.
+`.cabecera-logo` en `css/cabecera.css` y ejecuta `python build\preparar.py`. Los
+cambios directos en `index.html` se sobrescribirían.
 
 ## Qué cambió respecto a la muestra
 
@@ -65,34 +56,20 @@ sobrescribirían.
   suficiente contraste con el texto blanco. Además, la rueda usa una paleta
   propia más luminosa (`COLORES_RUEDA` en `js/app.js`): verde claro para el
   Tiempo Ordinario, dorado para Navidad/Pascua, violeta y rojo vivos para
-  Adviento/Cuaresma y Triduo. El calendario mensual conserva los tonos
-  litúrgicos originales sobre fondo claro.
+  Adviento/Cuaresma y Triduo.
 - **Marcador "HOY"** en la rueda cuando se visualiza el año actual.
 - **Símbolo del tiempo seleccionado**: el panel de detalle muestra un pequeño
   SVG blanco de `img/blancos/` que cambia según el tiempo litúrgico o el hito en
   el que se hace clic en la rueda. Se ve directamente sobre el fondo azul, sin
   marcos ni filtros. La correspondencia está en `IMAGENES_RUEDA` (`js/app.js`).
-- **Botón "Año actual"** en la cabecera para regresar al año civil de hoy y al
-  mes actual desde cualquier año del rango 1900–2100.
-- **Calendario mensual** en la zona inferior de la página: cuadrícula de lunes a domingo,
-  colores de los tiempos litúrgicos, hitos señalados y panel de detalle al hacer
-  clic en un día. Incluye navegación por meses y botón **Hoy**.
-- **Calendario dominical anual** debajo del mensual: tabla de los domingos
-  agrupados por tiempo litúrgico, con referencias de primera lectura, salmo,
-  segunda lectura y evangelio. Las pestañas **A**, **B** y **C** muestran el año
-  litúrgico completo (Adviento → Cristo Rey) del ciclo elegido, usando el año más
-  cercano al seleccionado que pertenece a ese ciclo. Al cambiar de año, la pestaña
-  activa vuelve al ciclo real del año. **Juan** no es un ciclo trienal: filtra los
-  domingos con evangelio de Juan del último ciclo concreto consultado y lo explica
-  en el resumen. Solo se muestran citas, no texto bíblico. La tabla se convierte en
-  tarjetas compactas en pantallas estrechas.
-- **Santoral y lecturas del día**: el panel mensual muestra la celebración
-  principal, el santoral secundario y las referencias de primera lectura, salmo,
-  segunda lectura y evangelio. Cubre el Calendario Romano General y las
-  celebraciones móviles (Pascua, Pentecostés, Corpus, Sagrado Corazón, etc.),
-  con traslados de San José, la Anunciación y la Inmaculada. Los datos se
-  generan sin conexión en `js/datos-diarios.js`; solo se muestran citas, no el
-  texto de la Biblia.
+- **Botón "Año actual"** en la cabecera para regresar al año civil de hoy desde
+  cualquier año del rango 1900–2100.
+- **Santoral y lecturas del día**: el motor incluye el Calendario Romano General y
+  las celebraciones móviles (Pascua, Pentecostés, Corpus, Sagrado Corazón, etc.),
+  con traslados de San José, la Anunciación y la Inmaculada. Los datos se generan
+  sin conexión en `js/datos-diarios.js`; solo se muestran citas, no el texto de la
+  Biblia. La resolución está disponible en la API del motor (`resolverDia`) para
+  quien quiera consultarla desde la consola o integrarla en otra vista.
 - **Cabecera minimalista**: una sola fila con el logotipo pequeño, el título y un
   selector de año compacto, sin deslizador. Las píldoras 2025/2026/2027 y el botón
   **Año actual** conviven con los botones `−`/`+` y el campo de año para el rango
@@ -112,8 +89,7 @@ calendario-liturgico-app/
 │  └─ blancos/           Copias en blanco usadas por el panel de detalle
 ├─ css/
 │  ├─ app.css            Tailwind compilado + estilos propios
-│  ├─ mensual.css        Estilos del calendario mensual
-│  ├─ dominical.css      Estilos del calendario dominical anual
+│  ├─ kpi.css            Ajustes de texto de las tarjetas KPI superiores
 │  ├─ cabecera.css       Cabecera compacta y selector de año
 │  ├─ fonts.css          @font-face con rutas locales
 │  └─ fonts/             Archivos .woff2 de Roboto y Roboto Mono
