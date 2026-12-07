@@ -1,0 +1,280 @@
+/* ==========================================================================
+   Modo oscuro
+   Se activa con la clase .tema-oscuro en <html>. Los colores litúrgicos
+   (rueda, insignias, iconos) se conservan; solo cambia el "marco" de la UI.
+   ========================================================================== */
+
+.tema-oscuro body {
+  background-color: #0b1220;
+  color: #cbd5e1;
+}
+
+/* Superficies principales */
+.tema-oscuro .bg-white {
+  background-color: #162033 !important;
+}
+
+.tema-oscuro .bg-slate-100 {
+  background-color: #1a263a !important;
+}
+
+.tema-oscuro .bg-slate-50,
+.tema-oscuro .hover\:bg-slate-50:hover {
+  background-color: #1e2d42 !important;
+}
+
+.tema-oscuro .bg-slate-200 {
+  background-color: #24324a !important;
+}
+
+/* Bordes */
+.tema-oscuro .border-slate-200,
+.tema-oscuro .border-slate-200\/90,
+.tema-oscuro .border-slate-100,
+.tema-oscuro .border-slate-300 {
+  border-color: #2a3a52 !important;
+}
+
+/* Texto */
+.tema-oscuro .text-deep-900,
+.tema-oscuro .text-slate-900 {
+  color: #f1f5f9 !important;
+}
+
+.tema-oscuro .text-slate-800,
+.tema-oscuro .text-deep-700 {
+  color: #e2e8f0 !important;
+}
+
+.tema-oscuro .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+.tema-oscuro .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+.tema-oscuro .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+.tema-oscuro .text-slate-400 {
+  color: #64748b !important;
+}
+
+/* Cabecera: ya es oscura, solo un poco más profunda */
+.tema-oscuro .cabecera-app {
+  background: #080f1c;
+  border-bottom-color: #1a263a;
+}
+
+/* Tarjetas KPI: iconos y badges suaves */
+.tema-oscuro .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+}
+.tema-oscuro .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+.tema-oscuro .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+.tema-oscuro .text-amber-900 {
+  color: #fcd34d !important;
+}
+.tema-oscuro .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+.tema-oscuro .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+}
+.tema-oscuro .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.3) !important;
+}
+.tema-oscuro .text-deep-700.text-xs.font-mono,
+.tema-oscuro .bg-blue-50.text-deep-700 {
+  color: #93c5fd !important;
+}
+
+.tema-oscuro .bg-purple-50 {
+  background-color: rgba(168, 85, 247, 0.12) !important;
+}
+.tema-oscuro .border-purple-200 {
+  border-color: rgba(168, 85, 247, 0.3) !important;
+}
+.tema-oscuro .bg-purple-100 {
+  background-color: rgba(168, 85, 247, 0.18) !important;
+}
+.tema-oscuro .text-purple-900 {
+  color: #d8b4fe !important;
+}
+
+/* Panel de detalle: conservar el azul profundo pero suavizar */
+.tema-oscuro #detail-panel {
+  background-color: #1b2740 !important;
+  border-color: #334764 !important;
+}
+
+/* Listas y tablas */
+.tema-oscuro #milestones-list button {
+  color: #e2e8f0;
+}
+.tema-oscuro #milestones-list button:hover {
+  background-color: #1e2d42 !important;
+}
+.tema-oscuro #milestones-list .bg-slate-100 {
+  background-color: #24324a !important;
+  color: #e2e8f0 !important;
+  border-color: #334764 !important;
+}
+
+.tema-oscuro .border-b.border-slate-200,
+.tema-oscuro .border-b.border-slate-100 {
+  border-color: #2a3a52 !important;
+}
+
+/* Tabs didácticas */
+.tema-oscuro .didactic-tab.active,
+.tema-oscuro .didactic-tab.bg-white {
+  background-color: #162033 !important;
+  color: #f1f5f9 !important;
+  border-color: #2a3a52 !important;
+}
+.tema-oscuro .didactic-tab.text-slate-600 {
+  color: #94a3b8 !important;
+}
+.tema-oscuro .didactic-tab:hover {
+  color: #e2e8f0 !important;
+}
+
+/* Área JSON */
+.tema-oscuro #json-output {
+  background-color: #0d1728 !important;
+  color: #86efac !important;
+  border-color: #2a3a52 !important;
+}
+.tema-oscuro pre {
+  background-color: #0d1728 !important;
+}
+
+/* Botones de exportación */
+.tema-oscuro #btn-copy-json,
+.tema-oscuro #btn-download-json,
+.tema-oscuro #btn-download-csv,
+.tema-oscuro #btn-sonido {
+  background-color: #1e2d42 !important;
+  color: #cbd5e1 !important;
+  border-color: #334764 !important;
+}
+.tema-oscuro #btn-copy-json:hover,
+.tema-oscuro #btn-download-json:hover,
+.tema-oscuro #btn-download-csv:hover,
+.tema-oscuro #btn-sonido:hover {
+  background-color: #263852 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Inputs y selects (si los hubiera) */
+.tema-oscuro input,
+.tema-oscuro select {
+  color: #e2e8f0;
+}
+
+/* Gráfico metónico (D3 usa SVG inline; ajustamos ejes y fondo) */
+.tema-oscuro #metonic-chart-container .domain,
+.tema-oscuro #metonic-chart-container .tick line {
+  stroke: #475569 !important;
+}
+.tema-oscuro #metonic-chart-container .tick text {
+  fill: #94a3b8 !important;
+}
+.tema-oscuro #metonic-chart-container .chart-axis-label {
+  fill: #94a3b8 !important;
+}
+.tema-oscuro #metonic-chart-container rect[fill="#F8FAFC"] {
+  fill: #0f1a2e !important;
+}
+.tema-oscuro #metonic-chart-container line[stroke="#F1F5F9"] {
+  stroke: #1e2d42 !important;
+}
+.tema-oscuro #metonic-chart-container line[stroke="#E2E8F0"] {
+  stroke: #334764 !important;
+}
+.tema-oscuro #metonic-chart-container text[fill="#334155"] {
+  fill: #e2e8f0 !important;
+}
+.tema-oscuro #metonic-chart-container text[fill="#64748B"] {
+  fill: #94a3b8 !important;
+}
+
+/* Tooltips */
+.tema-oscuro .chart-tooltip {
+  background-color: #1a263a !important;
+  color: #e2e8f0 !important;
+  border-color: #334764 !important;
+}
+
+/* Footer */
+.tema-oscuro footer {
+  border-top-color: #1a263a !important;
+  color: #94a3b8 !important;
+}
+
+/* Rueda: fondo de la tarjeta ya está cubierto por .bg-slate-100.
+   Ajustamos el círculo interno de la tira sinódica y trazas */
+.tema-oscuro #synodic-phases-strip .bg-slate-100 {
+  background-color: #1e2d42 !important;
+}
+
+/* Toast */
+.tema-oscuro #toast-notification {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Botón de tema en cabecera */
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: 0.2rem;
+  border-radius: 0.45rem;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #fbbf24;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.btn-tema:hover {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+}
+.btn-tema:active {
+  transform: scale(0.94);
+}
+.tema-oscuro .btn-tema {
+  color: #fde68a;
+  background: #1a263a;
+  border-color: #475569;
+}
+
+/* Transición suave al cambiar tema */
+body, .bg-white, .bg-slate-100, .bg-slate-50, .cabecera-app, #detail-panel,
+#json-output, .didactic-tab, .chart-tooltip {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body, .bg-white, .bg-slate-100, .bg-slate-50, .cabecera-app, #detail-panel,
+  #json-output, .didactic-tab, .chart-tooltip, .btn-tema {
+    transition: none !important;
+  }
+}
+
+/* Scrollbar discreta en modo oscuro */
+.tema-oscuro ::-webkit-scrollbar { width: 10px; height: 10px; }
+.tema-oscuro ::-webkit-scrollbar-track { background: #0b1220; }
+.tema-oscuro ::-webkit-scrollbar-thumb { background: #334764; border-radius: 5px; }
+.tema-oscuro ::-webkit-scrollbar-thumb:hover { background: #475f82; }
