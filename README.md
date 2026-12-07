@@ -74,6 +74,9 @@ cambios directos en `index.html` se sobrescribirían.
   selector de año compacto, sin deslizador. Las píldoras 2025/2026/2027 y el botón
   **Año actual** conviven con los botones `−`/`+` y el campo de año para el rango
   1900–2100.
+- **Modo oscuro**: el botón **☾ / ☀** en la cabecera alterna entre fondo claro y
+  oscuro. La preferencia se guarda en `localStorage`; si no hay preferencia, se
+  respeta el modo del sistema (`prefers-color-scheme`).
 - **Exportación** a JSON y CSV, y preferencias guardadas localmente.
 - **Estilo de impresión** para imprimir la infografía sin controles.
 
@@ -91,6 +94,7 @@ calendario-liturgico-app/
 │  ├─ app.css            Tailwind compilado + estilos propios
 │  ├─ kpi.css            Ajustes de texto de las tarjetas KPI superiores
 │  ├─ cabecera.css       Cabecera compacta y selector de año
+│  ├─ oscuro.css         Tema oscuro (activado con .tema-oscuro)
 │  ├─ fonts.css          @font-face con rutas locales
 │  └─ fonts/             Archivos .woff2 de Roboto y Roboto Mono
 ├─ js/
