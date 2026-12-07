@@ -1091,6 +1091,19 @@
   /* ---------------------------------------------------------------------- */
   /* 6. Eventos e inicialización                                            */
   /* ---------------------------------------------------------------------- */
+  function aplicarTema(oscuro, persistir) {
+    document.documentElement.classList.toggle('tema-oscuro', oscuro);
+    const btn = document.getElementById('btn-tema');
+    const icono = document.getElementById('icono-tema');
+    if (btn) {
+      btn.setAttribute('aria-pressed', oscuro ? 'true' : 'false');
+      btn.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+      btn.title = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    }
+    if (icono) icono.textContent = oscuro ? '☀' : '☾';
+    if (persistir) guardarPreferencia('calendarioLiturgico.tema', oscuro ? 'oscuro' : 'claro');
+  }
+
   // Las muestras de la leyenda deben coincidir con los colores reales de la rueda.
   function sincronizarLeyendaRueda() {
     const pares = [
@@ -1130,6 +1143,17 @@
       }
       setYear(anioActual);
       showToast('Año actual: ' + anioActual);
+    });
+
+    const temaGuardado = leerPreferencia('calendarioLiturgico.tema', null);
+    const prefiereOscuro = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    aplicarTema(temaGuardado ? temaGuardado === 'oscuro' : prefiereOscuro, false);
+    const btnTema = document.getElementById('btn-tema');
+    if (btnTema) btnTema.addEventListener('click', () => {
+      const oscuro = !document.documentElement.classList.contains('tema-oscuro');
+      aplicarTema(oscuro, true);
+      showToast(oscuro ? 'Modo oscuro activado' : 'Modo claro activado');
     });
 
     document.querySelectorAll('.didactic-tab').forEach(tabBtn => {
