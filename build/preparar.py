@@ -16,11 +16,13 @@ fin_title = html.index("</title>") + len("</title>")
 fin_head = html.index("</head>")
 head_local = """
   <!-- Todo local: sin peticiones a internet -->
+  <script>(function(){try{if(localStorage.getItem('calendarioLiturgico.tema')==='oscuro')document.documentElement.classList.add('tema-oscuro');}catch(e){}})();</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/kpi.css" />
   <link rel="stylesheet" href="css/cabecera.css" />
+  <link rel="stylesheet" href="css/oscuro.css" />
 """
 html = html[:fin_title] + head_local + html[fin_head:]
 
@@ -264,6 +266,9 @@ cabecera_compacta = '''  <!-- HEADER & CONTROL BAR -->
           <button data-year="2027" type="button" class="quick-year-btn">2027</button>
           <button id="btn-anio-actual" type="button" title="Volver al año actual" class="btn-anio-actual">
             <span aria-hidden="true">↺</span><span class="cabecera-anio-actual-texto">Año actual</span>
+          </button>
+          <button id="btn-tema" type="button" class="btn-tema" aria-pressed="false" title="Activar modo oscuro" aria-label="Cambiar a modo oscuro">
+            <span id="icono-tema" aria-hidden="true">☾</span>
           </button>
         </div>
       </div>
